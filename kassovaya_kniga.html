@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>е-Минфин · Кассовая книга</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --p:#214053; --p-dark:#182e3c; --p-mid:#2d5a75; --p-light:#3d7a9e;
+      --p-50:#e8f2f7; --p-100:#cde3ef; --white:#ffffff; --surface:#f3f6f9;
+      --surface2:#eaeff4; --border:#d2dde6; --border2:#baccda;
+      --ink:#192d3a; --ink2:#3a5a6e; --ink3:#6a8a9e; --ink4:#9ab5c5;
+      --green:#167a4a; --green-bg:#e0f2ea; --amber:#b06010; --amber-bg:#fef3e2;
+      --red:#b91c1c; --red-bg:#fef2f2; --blue:#1d4ed8; --blue-bg:#eff6ff;
+      --radius:12px; --radius-s:8px;
+      --shadow:0 2px 10px rgba(33,64,83,.1); --shadow-l:0 8px 32px rgba(33,64,83,.16);
+    }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter',sans-serif; color:var(--ink); background:var(--surface); min-height:100vh; -webkit-font-smoothing:antialiased; font-size:13px; }
+    .hidden { display:none !important; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation:fadeUp .24s ease-out; }
+
+    /* HEADER */
+    .header { background:var(--p); height:56px; display:flex; align-items:center; padding:0 28px; gap:14px; box-shadow:0 2px 12px rgba(33,64,83,.35); position:sticky; top:0; z-index:200; }
+    .header-back { display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:white; padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:500; cursor:pointer; font-family:inherit; transition:background .15s; text-decoration:none; flex-shrink:0; }
+    .header-back:hover { background:rgba(255,255,255,.22); }
+    .header-mark { width:34px; height:34px; background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.28); border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; color:white; flex-shrink:0; }
+    .header-brand { flex:1; }
+    .header-brand-name { font-size:15px; font-weight:700; color:white; }
+    .header-brand-sub  { font-size:11px; color:rgba(255,255,255,.6); margin-top:1px; }
+    .header-right { display:flex; align-items:center; gap:10px; }
+    .header-user-name { font-size:13px; font-weight:600; color:white; }
+    .header-user-role { font-size:11px; color:rgba(255,255,255,.55); text-align:right; }
+    .header-avatar { width:30px; height:30px; background:rgba(255,255,255,.2); border:1.5px solid rgba(255,255,255,.3); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white; }
+
+    /* PAGE BAR */
+    .page-bar { background:white; border-bottom:1px solid var(--border); padding:12px 28px; }
+    .page-crumb { font-size:11.5px; color:var(--ink3); display:flex; align-items:center; gap:5px; margin-bottom:3px; flex-wrap:wrap; }
+    .page-crumb b { color:var(--ink2); font-weight:600; }
+    .page-title-text { font-size:17px; font-weight:700; color:var(--ink); }
+    .page-subtitle { font-size:12.5px; color:var(--ink3); margin-top:3px; }
+
+    /* HOME */
+    .home-content { flex:1; padding:28px; max-width:900px; margin:0 auto; width:100%; }
+    .section-label { font-size:12px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; margin-top:24px; }
+    .section-label:first-child { margin-top:0; }
+    .folder-list { background:white; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+    .folder-row { display:flex; align-items:center; gap:14px; padding:15px 20px; cursor:pointer; border-bottom:1px solid var(--border); transition:background .12s; }
+    .folder-row:last-child { border-bottom:none; }
+    .folder-row:hover { background:var(--p-50); }
+    .folder-icon { width:38px; height:38px; border-radius:9px; background:var(--p-50); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .folder-row:hover .folder-icon { background:var(--p-100); }
+    .folder-info { flex:1; }
+    .folder-code { font-size:10.5px; font-weight:700; color:var(--ink3); letter-spacing:.04em; margin-bottom:2px; }
+    .folder-label { font-size:13.5px; font-weight:600; color:var(--ink); }
+    .folder-desc  { font-size:11.5px; color:var(--ink3); margin-top:2px; line-height:1.4; }
+    .folder-badge { font-size:10.5px; font-weight:600; padding:3px 10px; border-radius:10px; background:var(--green-bg); color:var(--green); flex-shrink:0; }
+    .folder-arrow { color:var(--ink4); flex-shrink:0; transition:transform .15s, color .12s; }
+    .folder-row:hover .folder-arrow { color:var(--p); transform:translateX(3px); }
+
+    /* SECTION */
+    .sec-content { padding:24px 28px; max-width:1000px; }
+    .tx-list { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); margin-bottom:16px; }
+    .tx-row { display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .1s; }
+    .tx-row:last-child { border-bottom:none; }
+    .tx-row:hover { background:var(--p-50); }
+    .tx-dot { width:28px; height:28px; border-radius:7px; background:var(--p-50); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .tx-row:hover .tx-dot { background:var(--p-100); }
+    .tx-code { font-size:10.5px; font-weight:700; color:var(--p); min-width:80px; font-family:monospace; }
+    .tx-name { font-size:13px; color:var(--ink); flex:1; }
+    .tx-arr  { color:var(--ink4); transition:transform .15s,color .12s; }
+    .tx-row:hover .tx-arr { color:var(--p); transform:translateX(2px); }
+    .tx-group-title { font-size:11px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.06em; padding:10px 0 6px; border-bottom:1px solid var(--border); margin-bottom:0; display:flex; align-items:center; gap:8px; }
+
+    /* ACTION BAR */
+    .action-bar { background:white; border-bottom:1px solid var(--border); padding:8px 28px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-action { display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:var(--radius-s); font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; border:1.5px solid transparent; transition:background .15s,box-shadow .15s,border-color .15s; }
+    .btn-primary   { background:var(--p); color:white; border-color:var(--p); }
+    .btn-primary:hover { background:var(--p-mid); box-shadow:0 3px 10px rgba(33,64,83,.25); }
+    .btn-secondary { background:var(--p-50); color:var(--p); border-color:var(--p-100); }
+    .btn-secondary:hover { background:var(--p-100); border-color:var(--p); }
+    .btn-excel  { background:#f0faf4; color:#167a4a; border-color:#a7d9be; }
+    .btn-excel:hover { background:#d8f0e3; border-color:var(--green); }
+    .btn-neutral { background:white; color:var(--ink2); border-color:var(--border2); }
+    .btn-neutral:hover { background:var(--surface); border-color:var(--p); color:var(--p); }
+    .action-sep { width:1px; height:28px; background:var(--border); flex-shrink:0; }
+
+    /* INFO STRIP */
+    .info-strip { background:white; border-bottom:1px solid var(--border); padding:8px 28px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+    .info-item { display:flex; align-items:center; gap:6px; }
+    .info-label { font-size:11px; font-weight:600; color:var(--ink3); text-transform:uppercase; letter-spacing:.03em; }
+    .info-value { font-size:12.5px; color:var(--ink); font-weight:500; }
+    .status-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:600; }
+    .status-badge .dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+    .status-new    { background:var(--blue-bg); color:var(--blue); }
+    .status-new .dot { background:var(--blue); }
+    .status-saved  { background:var(--p-50); color:var(--p); }
+    .status-saved .dot { background:var(--p); }
+    .status-posted { background:var(--green-bg); color:var(--green); }
+    .status-posted .dot { background:var(--green); }
+
+    /* FORMS */
+    .form-wrap { padding:20px 28px; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-bottom:20px; }
+    .form-grid-3 { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
+    .form-group { display:flex; flex-direction:column; gap:5px; }
+    .form-group label { font-size:11.5px; font-weight:600; color:var(--ink2); }
+    .form-group input, .form-group select, .form-group textarea {
+      height:38px; border:1.5px solid var(--border); border-radius:var(--radius-s); padding:0 11px;
+      font-size:13px; color:var(--ink); background:white; outline:none; font-family:inherit;
+      transition:border-color .15s,box-shadow .15s; appearance:none;
+    }
+    .form-group textarea { height:auto; padding:8px 11px; resize:vertical; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--p); box-shadow:0 0 0 3px rgba(33,64,83,.1); }
+    .form-group input[readonly] { background:var(--surface); color:var(--ink2); }
+    .form-group input::placeholder { color:var(--ink4); }
+    .form-section { font-size:11px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.06em; padding:14px 0 8px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+
+    /* TABLE */
+    .table-wrap { padding:0 28px 16px; overflow-x:auto; }
+    .data-table { width:100%; border-collapse:collapse; background:white; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--border); font-size:12.5px; }
+    .data-table thead tr { background:var(--p); color:white; }
+    .data-table thead th { padding:9px 10px; font-size:11px; font-weight:600; text-align:left; white-space:nowrap; border-right:1px solid rgba(255,255,255,.15); letter-spacing:.01em; }
+    .data-table thead th:last-child { border-right:none; }
+    .data-table tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
+    .data-table tbody tr:last-child { border-bottom:none; }
+    .data-table tbody tr:hover { background:var(--p-50); }
+    .data-table tbody td { padding:7px 10px; border-right:1px solid var(--border); vertical-align:middle; }
+    .data-table tbody td:last-child { border-right:none; }
+    .cell-input { width:100%; border:none; outline:none; background:transparent; font-family:inherit; font-size:12.5px; color:var(--ink); padding:2px 4px; border-radius:4px; transition:background .1s,box-shadow .1s; }
+    .cell-input:focus { background:white; box-shadow:0 0 0 2px rgba(33,64,83,.18); }
+    .cell-input.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .cell-input::placeholder { color:var(--ink4); }
+    .empty-td { text-align:center; color:var(--ink4); padding:32px 16px !important; font-size:13px; }
+    .table-footer { background:white; border-top:2px solid var(--p-100); padding:10px 28px; display:flex; align-items:center; gap:20px; }
+    .footer-label { font-size:11.5px; font-weight:700; color:var(--ink2); }
+    .footer-sum { font-size:14px; font-weight:700; color:var(--p); font-variant-numeric:tabular-nums; }
+
+    /* TABS */
+    .tabs { display:flex; gap:2px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 28px; }
+    .tab-btn { padding:10px 16px; font-size:12.5px; font-weight:600; color:var(--ink3); cursor:pointer; border:none; background:none; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s,border-color .15s; font-family:inherit; }
+    .tab-btn.active { color:var(--p); border-bottom-color:var(--p); }
+    .tab-btn:hover:not(.active) { color:var(--ink2); }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+
+    /* STATUS BAR */
+    .status-bar { background:white; border-top:1px solid var(--border); padding:8px 28px; display:flex; align-items:center; gap:20px; font-size:11px; color:var(--ink4); }
+    .status-bar span:last-child { margin-left:auto; }
+
+    /* TOAST */
+    .toast { position:fixed; bottom:20px; right:20px; background:var(--ink); color:white; padding:11px 18px; border-radius:var(--radius-s); font-size:13px; font-weight:500; box-shadow:var(--shadow-l); z-index:9999; display:flex; align-items:center; gap:9px; opacity:0; transform:translateY(8px); transition:opacity .22s,transform .22s; pointer-events:none; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .toast.success { background:#15803d; }
+    .toast.warning { background:var(--amber); }
+    .toast.error   { background:var(--red); }
+
+    /* SELECT CARD */
+    .select-body { flex:1; display:flex; align-items:center; justify-content:center; padding:40px 24px; }
+    .select-card { background:white; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow-l); padding:28px 32px; width:100%; max-width:520px; }
+    .select-card-head { display:flex; align-items:center; gap:14px; margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid var(--border); }
+    .select-card-icon { width:44px; height:44px; background:var(--p-50); border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .select-card-title { font-size:15px; font-weight:700; color:var(--ink); }
+    .select-card-sub   { font-size:12px; color:var(--ink3); margin-top:2px; }
+    .form-grp { margin-bottom:16px; }
+    .form-grp label { display:block; font-size:12px; font-weight:600; color:var(--ink2); margin-bottom:5px; }
+    .form-grp input, .form-grp select { width:100%; height:40px; border:1.5px solid var(--border); border-radius:var(--radius-s); padding:0 12px; font-size:13.5px; color:var(--ink); background:white; outline:none; font-family:inherit; transition:border-color .15s,box-shadow .15s; appearance:none; }
+    .form-grp input:focus, .form-grp select:focus { border-color:var(--p); box-shadow:0 0 0 3px rgba(33,64,83,.1); }
+    .btn-exec { width:100%; height:42px; background:var(--p); color:white; border:none; border-radius:var(--radius-s); font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; margin-top:8px; transition:background .15s; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .btn-exec:hover { background:var(--p-mid); }
+
+    /* КАССОВАЯ КНИГА layout */
+    .kk-layout { display:flex; gap:0; flex:1; }
+    .kk-sidebar { width:280px; flex-shrink:0; background:white; border-right:1px solid var(--border); padding:16px; }
+    .kk-main { flex:1; overflow:auto; }
+    .kk-panel-title { font-size:11px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px; }
+    .kk-saldo-block { background:white; border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:16px; box-shadow:var(--shadow); }
+    .kk-saldo-row { display:flex; align-items:center; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); }
+    .kk-saldo-row:last-child { border-bottom:none; }
+    .kk-saldo-label { font-size:11.5px; color:var(--ink2); }
+    .kk-saldo-val { font-size:13px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+    .kk-saldo-val.green { color:var(--green); }
+    .kk-saldo-val.red   { color:var(--red); }
+    .period-btns { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; }
+    .period-btn { padding:6px 10px; font-size:12px; font-weight:500; border:1.5px solid var(--border); border-radius:7px; background:var(--surface); color:var(--ink2); cursor:pointer; text-align:center; transition:background .12s,border-color .12s; font-family:inherit; }
+    .period-btn:hover, .period-btn.active { background:var(--p-50); border-color:var(--p); color:var(--p); }
+    .period-row { display:flex; align-items:center; gap:4px; margin-bottom:8px; }
+    .period-row input[type=date] { flex:1; height:32px; border:1.5px solid var(--border); border-radius:6px; padding:0 6px; font-size:12px; font-family:inherit; outline:none; color:var(--ink); }
+    .period-row span { font-size:12px; color:var(--ink3); }
+
+    /* REPORT */
+    .report-params { background:white; border:1px solid var(--border); border-radius:var(--radius); padding:20px 24px; margin-bottom:20px; box-shadow:var(--shadow); }
+    .report-table-wrap { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+    .report-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .report-table th { background:var(--p); color:white; padding:9px 12px; font-size:11px; font-weight:600; text-align:left; border-right:1px solid rgba(255,255,255,.15); white-space:nowrap; }
+    .report-table th:last-child { border-right:none; }
+    .report-table td { padding:8px 12px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); vertical-align:middle; }
+    .report-table td:last-child { border-right:none; }
+    .report-table tr:last-child td { border-bottom:none; }
+    .report-table tr:hover td { background:var(--p-50); }
+    .num-cell { text-align:right; font-variant-numeric:tabular-nums; }
+    .tag { display:inline-flex; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:600; }
+    .tag-in  { background:var(--green-bg); color:var(--green); }
+    .tag-out { background:var(--red-bg); color:var(--red); }
+    .tag-mv  { background:var(--blue-bg); color:var(--blue); }
+    .tag-pend { background:var(--amber-bg); color:var(--amber); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="header-back" onclick="goBack()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    Назад
+  </button>
+  <div class="header-mark">е</div>
+  <div class="header-brand">
+    <div class="header-brand-name">е-Минфин · Кассовая книга</div>
+    <div class="header-brand-sub" id="header-sub">Модуль учёта кассовых операций</div>
+  </div>
+  <div class="header-right">
+    <div>
+      <div class="header-user-name">Айгерим Нурланова</div>
+      <div class="header-user-role">Бухгалтер МФ РК · БЕ F000</div>
+    </div>
+    <div class="header-avatar">АН</div>
+  </div>
+</header>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      ИАИС «е-Минфин»
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      <b>Касса · Кассовая книга</b>
+    </div>
+    <div class="page-title-text">Касса — Кассовая книга</div>
+    <div class="page-subtitle">Выберите раздел для начала работы</div>
+  </div>
+  <div class="home-content fade-up">
+    <div class="section-label">Разделы модуля</div>
+    <div class="folder-list">
+
+      <div class="folder-row" onclick="nav('fbcj')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M7 15h2M15 15h2"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-code">FBCJ · ZFI0013_1 · ZFI0013</div>
+          <div class="folder-label">Кассовая книга</div>
+          <div class="folder-desc">Ведение кассовой книги, ввод операций прихода и расхода наличных. Формы КО-4 и № 440.</div>
+        </div>
+        <span class="folder-badge">3 транзакции</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <div class="folder-row" onclick="nav('pko-list')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-code">ПКО · Форма КО-1</div>
+          <div class="folder-label">Приходные кассовые ордера (ПКО)</div>
+          <div class="folder-desc">Создание, изменение, просмотр и проведение ПКО. Регистрация поступлений наличных в кассу.</div>
+        </div>
+        <span class="folder-badge">Форма КО-1</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <div class="folder-row" onclick="nav('rko-list')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9m0 0-4 4m4-4 4 4"/><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-code">РКО · Форма КО-2</div>
+          <div class="folder-label">Расходные кассовые ордера (РКО)</div>
+          <div class="folder-desc">Создание, изменение, просмотр и проведение РКО. Оформление выдачи наличных из кассы.</div>
+        </div>
+        <span class="folder-badge">Форма КО-2</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <div class="folder-row" onclick="nav('jkd')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-code">ZFI0032 · Форма КО-3а</div>
+          <div class="folder-label">Журнал регистрации ПКО и РКО</div>
+          <div class="folder-desc">Журнал регистрации приходных и расходных кассовых документов. Форма КО-3а.</div>
+        </div>
+        <span class="folder-badge">1 транзакция</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <div class="folder-row" onclick="nav('reports')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-code">Книги контроля · Платежи · Выписки</div>
+          <div class="folder-label">Отчёты и печатные формы</div>
+          <div class="folder-desc">Книга контроля наличных (№ 453, № 454), платежи и переводы, конвертация валют, выписка ИИСК.</div>
+        </div>
+        <span class="folder-badge">6 отчётов</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FBCJ — КАССОВАЯ КНИГА -->
+<div id="screen-fbcj" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › <b>FBCJ — Кассовая книга</b></div>
+    <div class="page-title-text">Кассовая книга 0001 &nbsp;·&nbsp; БЕ F000</div>
+    <div class="page-subtitle">КАССА МИН-ВО — РГУ Министерство финансов РК</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="fbcjSave()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Сохранить
+    </button>
+    <button class="btn-action btn-secondary" onclick="fbcjPost()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Проводка
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="showToast('Журнал сформирован для печати','success')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Печать журнала
+    </button>
+    <button class="btn-action btn-neutral" onclick="showToast('Смена кассовой книги','success')">Смена кассовой книги</button>
+    <button class="btn-action btn-neutral" onclick="showToast('Опции обработки','success')">Опции обработки</button>
+  </div>
+
+  <div class="kk-layout" style="flex:1;min-height:0;">
+    <!-- SIDEBAR -->
+    <div class="kk-sidebar">
+      <div class="kk-panel-title">Выбор данных</div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--ink3);font-weight:600;margin-bottom:6px;">Период просмотра</div>
+        <div class="period-row">
+          <input type="date" id="kk-from" value="2026-06-19">
+          <span>–</span>
+          <input type="date" id="kk-to" value="2026-06-19">
+        </div>
+        <div class="period-btns">
+          <button class="period-btn active" onclick="setPeriod(this,'today')">Сегодня</button>
+          <button class="period-btn" onclick="setPeriod(this,'week')">Эта неделя</button>
+          <button class="period-btn" onclick="setPeriod(this,'month')">Текущий период</button>
+        </div>
+        <div style="margin-top:8px;">
+          <div class="form-group" style="gap:4px;margin-bottom:8px;">
+            <label style="font-size:11px;">Кассовая книга</label>
+            <input type="text" value="КАССА МИН-ВО" style="height:32px;font-size:12px;">
+          </div>
+          <div class="form-group" style="gap:4px;">
+            <label style="font-size:11px;">БЕ</label>
+            <input type="text" value="РГУ Министерство финансов РК" style="height:32px;font-size:12px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- САЛЬДО -->
+      <div class="kk-panel-title">Просмотр сальдо</div>
+      <div class="kk-saldo-block">
+        <div class="kk-saldo-row">
+          <span class="kk-saldo-label">Начальное сальдо</span>
+          <span class="kk-saldo-val">1&nbsp;369,53 KZT</span>
+        </div>
+        <div class="kk-saldo-row">
+          <span class="kk-saldo-label">+ Приход наличных</span>
+          <span class="kk-saldo-val green" id="kk-income">0,00 KZT</span>
+        </div>
+        <div class="kk-saldo-row">
+          <span class="kk-saldo-label">– Выдача наличных</span>
+          <span class="kk-saldo-val red" id="kk-expense">0,00 KZT</span>
+        </div>
+        <div class="kk-saldo-row" style="border-top:2px solid var(--p-100);margin-top:4px;padding-top:8px;">
+          <span class="kk-saldo-label" style="font-weight:700;">= Остаток</span>
+          <span class="kk-saldo-val" style="font-size:14px;" id="kk-saldo">1&nbsp;369,53 KZT</span>
+        </div>
+        <div class="kk-saldo-row">
+          <span class="kk-saldo-label">из них наличные</span>
+          <span class="kk-saldo-val">1&nbsp;369,53 KZT</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="kk-main">
+      <div class="tabs" style="padding:0 16px;">
+        <button class="tab-btn active" onclick="switchTab(this,'kk-t-expense')">Выдача наличных</button>
+        <button class="tab-btn" onclick="switchTab(this,'kk-t-income')">Приход наличных</button>
+      </div>
+
+      <!-- ВЫДАЧА -->
+      <div id="kk-t-expense" class="tab-content active">
+        <div style="padding:10px 16px 4px;display:flex;gap:8px;">
+          <button class="btn-action btn-secondary" style="font-size:12px;padding:5px 12px;" onclick="kkAddRow('expense')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Добавить строку
+          </button>
+          <button class="btn-action btn-neutral" style="font-size:12px;padding:5px 12px;" onclick="nav('rko-new')">Создать РКО</button>
+        </div>
+        <div class="table-wrap" style="padding:8px 16px 16px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">#</th>
+                <th>Бизнес-операция</th>
+                <th>Сумма</th>
+                <th>Ст.</th>
+                <th>ОснСчет</th>
+                <th>Текст</th>
+                <th>Кредитор</th>
+                <th>Дебитор</th>
+                <th>Дата пров.</th>
+                <th>МВЗ</th>
+                <th>Специфика</th>
+              </tr>
+            </thead>
+            <tbody id="kk-expense-tbody">
+              <tr id="kk-expense-empty"><td colspan="11" class="empty-td">Нет записей за выбранный период</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="footer-label">Итого выдача:</span>
+          <span class="footer-sum" id="kk-exp-total">0,00 KZT</span>
+          <span class="footer-label" style="margin-left:20px;">Число операций:</span>
+          <span class="footer-sum" id="kk-exp-cnt">0</span>
+        </div>
+      </div>
+
+      <!-- ПРИХОД -->
+      <div id="kk-t-income" class="tab-content">
+        <div style="padding:10px 16px 4px;display:flex;gap:8px;">
+          <button class="btn-action btn-secondary" style="font-size:12px;padding:5px 12px;" onclick="kkAddRow('income')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            Добавить строку
+          </button>
+          <button class="btn-action btn-neutral" style="font-size:12px;padding:5px 12px;" onclick="nav('pko-new')">Создать ПКО</button>
+        </div>
+        <div class="table-wrap" style="padding:8px 16px 16px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">#</th>
+                <th>Бизнес-операция</th>
+                <th>Сумма</th>
+                <th>Ст.</th>
+                <th>ОснСчет</th>
+                <th>Текст</th>
+                <th>Кредитор</th>
+                <th>Дебитор</th>
+                <th>Дата пров.</th>
+                <th>МВЗ</th>
+                <th>Специфика</th>
+              </tr>
+            </thead>
+            <tbody id="kk-income-tbody">
+              <tr id="kk-income-empty"><td colspan="11" class="empty-td">Нет записей за выбранный период</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="footer-label">Итого приход:</span>
+          <span class="footer-sum" id="kk-inc-total">0,00 KZT</span>
+          <span class="footer-label" style="margin-left:20px;">Число операций:</span>
+          <span class="footer-sum" id="kk-inc-cnt">0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Кассовая книга · FBCJ</span>
+    <span id="fbcj-saved"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- СПИСОК ПКО -->
+<div id="screen-pko-list" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › <b>Приходные кассовые ордера</b></div>
+    <div class="page-title-text">Список ПКО — Приходные кассовые ордера</div>
+    <div class="page-subtitle">Форма КО-1 · БЕ F000</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="nav('pko-new')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Создать ПКО
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+    <button class="btn-action btn-neutral" onclick="showToast('Печать списка','success')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Печать
+    </button>
+  </div>
+  <div style="padding:16px 28px 4px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <div class="form-group" style="flex:0 0 160px;">
+      <label>Период с</label>
+      <input type="date" value="2026-06-01" style="height:34px;font-size:12.5px;">
+    </div>
+    <div class="form-group" style="flex:0 0 160px;">
+      <label>Период по</label>
+      <input type="date" value="2026-06-19" style="height:34px;font-size:12.5px;">
+    </div>
+    <button class="btn-action btn-secondary" onclick="loadPKOList()" style="margin-bottom:0;height:34px;">Применить</button>
+  </div>
+  <div class="table-wrap" style="padding:12px 28px 16px;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th>Номер ПКО</th>
+          <th>Дата составления</th>
+          <th>Дата проводки</th>
+          <th>Принято от</th>
+          <th>Счёт Дт</th>
+          <th>Счёт Кт</th>
+          <th class="num-cell">Сумма, KZT</th>
+          <th>Назначение</th>
+          <th>Статус</th>
+          <th style="width:80px;">Действие</th>
+        </tr>
+      </thead>
+      <tbody id="pko-tbody">
+        <tr><td colspan="11" class="empty-td">Нажмите «Применить» для загрузки данных</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Итого:</span>
+    <span class="footer-sum" id="pko-total">—</span>
+    <span class="footer-label" style="margin-left:20px;">Документов:</span>
+    <span class="footer-sum" id="pko-cnt">0</span>
+  </div>
+</div>
+
+<!-- СОЗДАНИЕ ПКО -->
+<div id="screen-pko-new" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › ПКО › <b>Создание ПКО</b></div>
+    <div class="page-title-text">Приходный кассовый ордер — Создание</div>
+    <div class="page-subtitle">Форма КО-1 · Только в KZT</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="pkoPost()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Провести
+    </button>
+    <button class="btn-action btn-secondary" onclick="pkoSave()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Сохранить
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="showToast('Квитанция к ПКО распечатана','success')">Печать КО-1</button>
+    <button class="btn-action btn-neutral" onclick="nav('pko-list')">Отменить</button>
+  </div>
+  <div class="info-strip">
+    <div class="info-item"><span class="info-label">Статус:</span>
+      <span id="pko-status" class="status-badge status-new"><span class="dot"></span>Новый</span>
+    </div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">Номер ПКО:</span><span class="info-value" id="pko-num">—</span></div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">БЕ:</span><span class="info-value">F000</span></div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">Касса:</span><span class="info-value">КАССА МИН-ВО</span></div>
+  </div>
+  <div class="form-wrap" style="max-width:1100px;">
+    <div class="form-section">Основные реквизиты</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Номер документа</label>
+        <input type="text" placeholder="Авто при сохранении" readonly id="pko-docnum-f">
+      </div>
+      <div class="form-group">
+        <label>Дата составления *</label>
+        <input type="date" value="2026-06-19" id="pko-date">
+      </div>
+      <div class="form-group">
+        <label>Дата проведения *</label>
+        <input type="date" value="2026-06-19" id="pko-postdate">
+      </div>
+    </div>
+    <div class="form-section">Корреспондент и счета</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Принято от (Корреспондент) *</label>
+        <select id="pko-corr">
+          <option value="">— выберите из справочника —</option>
+          <option>Иванов Иван Иванович (сотрудник)</option>
+          <option>Петрова Айгуль Маратовна (сотрудник)</option>
+          <option>ТОО «АБС Финанс» (организация)</option>
+          <option>АО «Комитет казначейства» (организация)</option>
+          <option>Нурланов Асет Бекович (подотчётное лицо)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Счёт Дебет *</label>
+        <select id="pko-dt">
+          <option value="1010">1010 — Денежные средства в кассе</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Счёт Кредит *</label>
+        <select id="pko-kt">
+          <option value="">— выберите счёт —</option>
+          <option value="1232">1232 — Краткоср. ДЗ по спец. видам платежей</option>
+          <option value="1261">1261 — Краткоср. ДЗ работников по подотч. суммам</option>
+          <option value="1262">1262 — Краткоср. ДЗ по другим видам расчётов</option>
+          <option value="1280">1280 — Прочая краткоср. дебиторская задолженность</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Сумма получаемая (KZT) *</label>
+        <input type="number" placeholder="0,00" min="0" step="0.01" id="pko-sum" oninput="calcPkoBalance()">
+      </div>
+    </div>
+    <div class="form-section">Классификация и назначение</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Программа ЕБК</label>
+        <input type="text" placeholder="Код программы">
+      </div>
+      <div class="form-group">
+        <label>Подпрограмма ЕБК</label>
+        <input type="text" placeholder="Код подпрограммы">
+      </div>
+      <div class="form-group">
+        <label>Специфика ЕБК</label>
+        <input type="text" placeholder="Код специфики">
+      </div>
+      <div class="form-group">
+        <label>Предполагаемый остаток в кассе</label>
+        <input type="text" readonly id="pko-balance" value="1 369,53 KZT" style="font-weight:600;color:var(--green);">
+      </div>
+    </div>
+    <div class="form-group" style="max-width:600px;">
+      <label>Назначение полученных денежных средств *</label>
+      <textarea rows="3" placeholder="Укажите цель поступления денежных средств в кассу" id="pko-purpose"></textarea>
+    </div>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Касса · ПКО</span>
+    <span id="pko-saved-ts"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- СПИСОК РКО -->
+<div id="screen-rko-list" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › <b>Расходные кассовые ордера</b></div>
+    <div class="page-title-text">Список РКО — Расходные кассовые ордера</div>
+    <div class="page-subtitle">Форма КО-2 · БЕ F000</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="nav('rko-new')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Создать РКО
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+    <button class="btn-action btn-neutral" onclick="showToast('Печать списка','success')">Печать</button>
+  </div>
+  <div style="padding:16px 28px 4px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <div class="form-group" style="flex:0 0 160px;">
+      <label>Период с</label>
+      <input type="date" value="2026-06-01" style="height:34px;font-size:12.5px;">
+    </div>
+    <div class="form-group" style="flex:0 0 160px;">
+      <label>Период по</label>
+      <input type="date" value="2026-06-19" style="height:34px;font-size:12.5px;">
+    </div>
+    <button class="btn-action btn-secondary" onclick="loadRKOList()" style="height:34px;">Применить</button>
+  </div>
+  <div class="table-wrap" style="padding:12px 28px 16px;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th>Номер РКО</th>
+          <th>Дата составления</th>
+          <th>Дата проводки</th>
+          <th>Выдано кому</th>
+          <th>Счёт Дт</th>
+          <th>Счёт Кт</th>
+          <th class="num-cell">Сумма, KZT</th>
+          <th>Назначение</th>
+          <th>Статус</th>
+          <th style="width:80px;">Действие</th>
+        </tr>
+      </thead>
+      <tbody id="rko-tbody">
+        <tr><td colspan="11" class="empty-td">Нажмите «Применить» для загрузки данных</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Итого:</span>
+    <span class="footer-sum" id="rko-total">—</span>
+    <span class="footer-label" style="margin-left:20px;">Документов:</span>
+    <span class="footer-sum" id="rko-cnt">0</span>
+  </div>
+</div>
+
+<!-- СОЗДАНИЕ РКО -->
+<div id="screen-rko-new" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › РКО › <b>Создание РКО</b></div>
+    <div class="page-title-text">Расходный кассовый ордер — Создание</div>
+    <div class="page-subtitle">Форма КО-2 · Только в KZT</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="rkoPost()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Провести
+    </button>
+    <button class="btn-action btn-secondary" onclick="rkoSave()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Сохранить
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="showToast('РКО КО-2 распечатан','success')">Печать КО-2</button>
+    <button class="btn-action btn-neutral" onclick="nav('rko-list')">Отменить</button>
+  </div>
+  <div class="info-strip">
+    <div class="info-item"><span class="info-label">Статус:</span>
+      <span id="rko-status" class="status-badge status-new"><span class="dot"></span>Новый</span>
+    </div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">Номер РКО:</span><span class="info-value" id="rko-num">—</span></div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">БЕ:</span><span class="info-value">F000</span></div>
+  </div>
+  <div class="form-wrap" style="max-width:1100px;">
+    <div class="form-section">Основные реквизиты</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Номер документа</label>
+        <input type="text" placeholder="Авто при сохранении" readonly>
+      </div>
+      <div class="form-group">
+        <label>Дата составления *</label>
+        <input type="date" value="2026-06-19">
+      </div>
+      <div class="form-group">
+        <label>Дата проведения *</label>
+        <input type="date" value="2026-06-19">
+      </div>
+    </div>
+    <div class="form-section">Получатель и счета</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Выдать (Корреспондент) *</label>
+        <select>
+          <option value="">— выберите из справочника —</option>
+          <option>Иванов Иван Иванович (сотрудник)</option>
+          <option>Петрова Айгуль Маратовна (сотрудник)</option>
+          <option>Нурланов Асет Бекович (подотчётное лицо)</option>
+          <option>ТОО «АБС Финанс» (организация)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Счёт Дебет *</label>
+        <select>
+          <option value="">— выберите счёт —</option>
+          <option value="3230">3230 — Краткоср. КЗ стипендиатам</option>
+          <option value="3241">3241 — Краткоср. задолж. работникам по оплате труда</option>
+          <option value="1261">1261 — Краткоср. ДЗ работников по подотч. суммам</option>
+          <option value="1262">1262 — Краткоср. ДЗ по другим видам расчётов</option>
+          <option value="1080">1080 — Плановые назначения (ИПФ — РБ)</option>
+          <option value="1090">1090 — Плановые назначения (ИПФ — МБ)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Счёт Кредит *</label>
+        <select>
+          <option value="1010">1010 — Денежные средства в кассе</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Сумма выдаваемая (KZT) *</label>
+        <input type="number" placeholder="0,00" min="0" step="0.01" id="rko-sum" oninput="calcRkoBalance()">
+      </div>
+    </div>
+    <div class="form-section">Классификация и доверенность</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Программа ЕБК</label>
+        <input type="text" placeholder="Код программы">
+      </div>
+      <div class="form-group">
+        <label>Подпрограмма ЕБК</label>
+        <input type="text" placeholder="Код подпрограммы">
+      </div>
+      <div class="form-group">
+        <label>Специфика ЕБК</label>
+        <input type="text" placeholder="Код специфики">
+      </div>
+      <div class="form-group">
+        <label>Предполагаемый остаток в кассе</label>
+        <input type="text" readonly id="rko-balance" value="1 369,53 KZT" style="font-weight:600;color:var(--green);">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Доверенность (серия, номер)</label>
+        <input type="text" placeholder="Если выдача по доверенности">
+      </div>
+      <div class="form-group">
+        <label>Кем выдана доверенность</label>
+        <input type="text" placeholder="Наименование органа">
+      </div>
+      <div class="form-group">
+        <label>Дата доверенности</label>
+        <input type="date">
+      </div>
+    </div>
+    <div class="form-group" style="max-width:600px;">
+      <label>Основание выдачи денежных средств *</label>
+      <textarea rows="3" placeholder="Укажите назначение выдачи"></textarea>
+    </div>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Касса · РКО</span>
+    <span id="rko-saved-ts"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- ЖУРНАЛ КО-3а -->
+<div id="screen-jkd" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › <b>ZFI0032 — Журнал ПКО и РКО</b></div>
+    <div class="page-title-text">Журнал регистрации приходных и расходных кассовых документов</div>
+    <div class="page-subtitle">Форма КО-3а · БЕ F000</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="loadJKD()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Сформировать
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="showToast('Журнал КО-3а отправлен на печать','success')">Печать КО-3а</button>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+  </div>
+  <div style="padding:16px 28px 4px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <div class="form-group" style="flex:0 0 160px;">
+      <label>Период с</label>
+      <input type="date" value="2026-06-01" id="jkd-from" style="height:34px;font-size:12.5px;">
+    </div>
+    <div class="form-group" style="flex:0 0 160px;">
+      <label>Период по</label>
+      <input type="date" value="2026-06-19" id="jkd-to" style="height:34px;font-size:12.5px;">
+    </div>
+    <div class="form-group" style="flex:0 0 200px;">
+      <label>Вид документа</label>
+      <select style="height:34px;font-size:12.5px;border:1.5px solid var(--border);border-radius:8px;padding:0 8px;font-family:inherit;outline:none;">
+        <option>Все (ПКО и РКО)</option>
+        <option>Только ПКО</option>
+        <option>Только РКО</option>
+      </select>
+    </div>
+  </div>
+  <div class="table-wrap" style="padding:12px 28px 16px;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th>Дата регистрации</th>
+          <th>Номер документа</th>
+          <th>Вид документа</th>
+          <th>Принято от / выдано кому</th>
+          <th>Счёт Дт</th>
+          <th>Счёт Кт</th>
+          <th class="num-cell">Приход, KZT</th>
+          <th class="num-cell">Расход, KZT</th>
+          <th>Назначение</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody id="jkd-tbody">
+        <tr><td colspan="11" class="empty-td">Нажмите «Сформировать» для загрузки данных</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Итого приход:</span>
+    <span class="footer-sum" id="jkd-in">—</span>
+    <span class="footer-label" style="margin-left:20px;">Итого расход:</span>
+    <span class="footer-sum" id="jkd-out">—</span>
+    <span class="footer-label" style="margin-left:20px;">Документов:</span>
+    <span class="footer-sum" id="jkd-cnt">0</span>
+  </div>
+</div>
+
+<!-- ОТЧЁТЫ -->
+<div id="screen-reports" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › <b>Отчёты и печатные формы</b></div>
+    <div class="page-title-text">Отчёты и печатные формы</div>
+    <div class="page-subtitle">Книги контроля, платежи, конвертация, выписки ИИСК</div>
+  </div>
+  <div class="sec-content fade-up">
+    <div class="tx-group-title" style="padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:0;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;">
+      Кассовая книга — печатные формы
+    </div>
+    <div class="tx-list">
+      <div class="tx-row" onclick="navGenericRpt('ZFI0013_1','Форма КО-4 — Кассовая книга')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></div>
+        <span class="tx-code">ZFI0013_1</span>
+        <span class="tx-name">Форма КО-4 — Кассовая книга</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGenericRpt('ZFI0013','Форма № 440 — Кассовая книга')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <span class="tx-code">ZFI0013</span>
+        <span class="tx-name">Форма № 440 — Кассовая книга</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <div class="tx-group-title" style="padding:16px 0 8px;border-bottom:1px solid var(--border);margin-bottom:0;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;">
+      Книги контроля использования наличных
+    </div>
+    <div class="tx-list">
+      <div class="tx-row" onclick="navGenericRpt('ZFI_KNT453','Книга контроля (форма № 453) — бюджетные деньги')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg></div>
+        <span class="tx-code">ZFI_KNT453</span>
+        <span class="tx-name">Книга контроля наличных по целевому назначению (форма № 453) — бюджетные деньги</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGenericRpt('ZFI_KNT454','Книга контроля наличных (форма № 454) — внебюджетные деньги')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></div>
+        <span class="tx-code">ZFI_KNT454</span>
+        <span class="tx-name">Книга контроля наличных по целевому назначению (форма № 454) — внебюджетные деньги</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <div class="tx-group-title" style="padding:16px 0 8px;border-bottom:1px solid var(--border);margin-bottom:0;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;">
+      Платежи · Конвертация · ИИСК
+    </div>
+    <div class="tx-list">
+      <div class="tx-row" onclick="navGenericRpt('ZFI_PAY','Платежи и переводы денег в национальной валюте')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        <span class="tx-code">ZFI_PAY</span>
+        <span class="tx-name">Платежи и переводы денег в национальной валюте (ДС-006)</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGenericRpt('ZFI_CONV','Конвертация валют')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l3-4 3 4h6M3 17h6l3 4 3-4h6"/></svg></div>
+        <span class="tx-code">ZFI_CONV</span>
+        <span class="tx-name">Конвертация валют (ДС-007)</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGenericRpt('ZFI_RCONV','Реконвертация валют')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 21l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+        <span class="tx-code">ZFI_RCONV</span>
+        <span class="tx-name">Реконвертация валют (ДС-008)</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGenericRpt('ZFI_IISK','Ввод банковской выписки — Интеграция с ИИСК')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+        <span class="tx-code">ZFI_IISK</span>
+        <span class="tx-name">Ввод ежедневной банковской выписки (Интеграция с ИИСК, ДС-009)</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERIC REPORT SCREEN -->
+<div id="screen-generic-rpt" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Касса › Отчёты › <b id="grpt-crumb">—</b></div>
+    <div class="page-title-text" id="grpt-title">—</div>
+    <div class="page-subtitle">БЕ F000 · КАССА МИН-ВО</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="runGenRpt()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Сформировать
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="showToast('Отправлено на печать','success')">Печать</button>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+    <button class="btn-action btn-neutral" onclick="nav('reports')">Назад</button>
+  </div>
+  <div class="form-wrap" style="max-width:900px;">
+    <div class="form-section">Параметры отчёта</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Период с</label><input type="date" value="2026-06-01" id="grpt-from"></div>
+      <div class="form-group"><label>Период по</label><input type="date" value="2026-06-19" id="grpt-to"></div>
+      <div class="form-group"><label>Кассовая книга</label><input type="text" value="0001 — КАССА МИН-ВО"></div>
+      <div class="form-group"><label>БЕ</label><input type="text" value="F000 — РГУ Министерство финансов РК" readonly></div>
+    </div>
+  </div>
+  <div class="table-wrap" style="padding:0 28px 16px;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">#</th>
+          <th>Дата</th>
+          <th>Номер документа</th>
+          <th>От кого получено / Кому выдано</th>
+          <th>Кор. счёт</th>
+          <th class="num-cell">Приход, KZT</th>
+          <th class="num-cell">Расход, KZT</th>
+          <th>Назначение</th>
+        </tr>
+      </thead>
+      <tbody id="grpt-tbody">
+        <tr><td colspan="8" class="empty-td">Нажмите «Сформировать» для загрузки данных</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Остаток на начало:</span>
+    <span class="footer-sum" id="grpt-open">1 369,53 KZT</span>
+    <span class="footer-label" style="margin-left:20px;">Итого приход:</span>
+    <span class="footer-sum" id="grpt-in">—</span>
+    <span class="footer-label" style="margin-left:20px;">Итого расход:</span>
+    <span class="footer-sum" id="grpt-out">—</span>
+    <span class="footer-label" style="margin-left:20px;">Остаток на конец:</span>
+    <span class="footer-sum" id="grpt-close">—</span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toast-text"></span>
+</div>
+
+<script>
+const history = [];
+
+function showScreen(id) {
+  document.querySelectorAll('[id^="screen-"]').forEach(s => s.classList.add('hidden'));
+  document.getElementById('screen-' + id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function nav(id) {
+  history.push(id);
+  showScreen(id);
+}
+
+function goBack() {
+  if (history.length > 1) { history.pop(); showScreen(history[history.length-1]); }
+}
+
+function switchTab(btn, id) {
+  const parent = btn.closest('.tabs');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const pane = btn.closest('[id^="screen-"]') || document.body;
+  pane.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setPeriod(btn, type) {
+  btn.closest('.period-btns').querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const now = new Date();
+  let from = new Date(), to = new Date();
+  if (type === 'week') { from.setDate(now.getDate() - now.getDay() + 1); }
+  if (type === 'month') { from = new Date(now.getFullYear(), now.getMonth(), 1); }
+  document.getElementById('kk-from').value = from.toISOString().slice(0,10);
+  document.getElementById('kk-to').value = to.toISOString().slice(0,10);
+}
+
+/* KK */
+let kkExpenseRows = 0, kkIncomeRows = 0;
+
+function kkAddRow(type) {
+  const tbody = document.getElementById('kk-' + type + '-tbody');
+  const empty = document.getElementById('kk-' + type + '-empty');
+  if (empty) empty.remove();
+  const n = type === 'expense' ? ++kkExpenseRows : ++kkIncomeRows;
+  const biz = type === 'expense'
+    ? ['Выдача подотчёт', 'Выплата зарплаты', 'Выплата стипендии', 'Возврат в бюджет']
+    : ['Получение по чеку', 'Возврат подотчётного', 'Поступление от реализации', 'Взнос от сотрудника'];
+  const acct = type === 'expense' ? ['1261','3241','3230','1080'] : ['1280','1261','1232','1280'];
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="text-align:center;color:var(--ink3);font-size:11px;">${n}</td>
+    <td><select class="cell-input cell-select" onchange="kkCalc('${type}')">
+      ${biz.map((b,i)=>`<option value="${acct[i]}">${b}</option>`).join('')}
+    </select></td>
+    <td><input class="cell-input num" type="number" placeholder="0,00" min="0" step="0.01" oninput="kkCalc('${type}')"></td>
+    <td><input class="cell-input" placeholder=""></td>
+    <td><input class="cell-input" value="${type==='expense'?acct[0]:'1010'}" style="width:60px;"></td>
+    <td><input class="cell-input" placeholder="Текст"></td>
+    <td><input class="cell-input" placeholder="Кредитор"></td>
+    <td><input class="cell-input" placeholder="Дебитор"></td>
+    <td><input class="cell-input" type="date" value="2026-06-19"></td>
+    <td><input class="cell-input" placeholder="МВЗ"></td>
+    <td><input class="cell-input" placeholder="Специфика"></td>`;
+  tbody.appendChild(tr);
+  kkCalc(type);
+}
+
+function kkCalc(type) {
+  let total = 0, cnt = 0;
+  document.querySelectorAll('#kk-' + type + '-tbody input[type=number]').forEach(i => {
+    const v = parseFloat(i.value) || 0;
+    total += v; if (v > 0) cnt++;
+  });
+  document.getElementById('kk-' + type + '-total').textContent = fmt(total) + ' KZT';
+  document.getElementById('kk-' + type + '-cnt').textContent = cnt;
+  const inc = parseFloat(document.getElementById('kk-inc-total').textContent) || 0;
+  const exp = parseFloat(document.getElementById('kk-exp-total').textContent) || 0;
+  document.getElementById('kk-saldo').textContent = fmt(1369.53 + inc - exp) + ' KZT';
+  document.getElementById('kk-income').textContent = document.getElementById('kk-inc-total').textContent;
+  document.getElementById('kk-expense').textContent = document.getElementById('kk-exp-total').textContent;
+}
+
+function fbcjSave() {
+  document.getElementById('fbcj-saved').textContent = 'Сохранено: ' + ts();
+  showToast('Кассовая книга сохранена', 'success');
+}
+function fbcjPost() {
+  showToast('Проводки сформированы в Главной книге', 'success');
+}
+
+/* ПКО */
+function calcPkoBalance() {
+  const sum = parseFloat(document.getElementById('pko-sum').value) || 0;
+  document.getElementById('pko-balance').value = fmt(1369.53 + sum) + ' KZT';
+}
+function pkoSave() {
+  const docnum = 'ПКО-' + Date.now().toString().slice(-6);
+  document.getElementById('pko-num').textContent = docnum;
+  document.getElementById('pko-docnum-f').value = docnum;
+  document.getElementById('pko-status').className = 'status-badge status-saved';
+  document.getElementById('pko-status').innerHTML = '<span class="dot"></span>Сохранено';
+  document.getElementById('pko-saved-ts').textContent = 'Сохранено: ' + ts();
+  showToast('ПКО сохранён: ' + docnum, 'success');
+}
+function pkoPost() {
+  const docnum = document.getElementById('pko-num').textContent === '—'
+    ? 'ПКО-' + Date.now().toString().slice(-6) : document.getElementById('pko-num').textContent;
+  if (!document.getElementById('pko-corr').value) { showToast('Укажите корреспондента', 'warning'); return; }
+  if (!document.getElementById('pko-kt').value)   { showToast('Укажите счёт кредита', 'warning'); return; }
+  if (!document.getElementById('pko-purpose').value.trim()) { showToast('Укажите назначение', 'warning'); return; }
+  document.getElementById('pko-num').textContent = docnum;
+  document.getElementById('pko-docnum-f').value = docnum;
+  document.getElementById('pko-status').className = 'status-badge status-posted';
+  document.getElementById('pko-status').innerHTML = '<span class="dot"></span>Проведено';
+  document.getElementById('pko-saved-ts').textContent = 'Проведено: ' + ts();
+  showToast('ПКО проведён: ' + docnum, 'success');
+}
+
+/* РКО */
+function calcRkoBalance() {
+  const sum = parseFloat(document.getElementById('rko-sum').value) || 0;
+  const bal = 1369.53 - sum;
+  const el = document.getElementById('rko-balance');
+  el.value = fmt(bal) + ' KZT';
+  el.style.color = bal < 0 ? 'var(--red)' : 'var(--green)';
+}
+function rkoSave() {
+  const docnum = 'РКО-' + Date.now().toString().slice(-6);
+  document.getElementById('rko-num').textContent = docnum;
+  document.getElementById('rko-status').className = 'status-badge status-saved';
+  document.getElementById('rko-status').innerHTML = '<span class="dot"></span>Сохранено';
+  document.getElementById('rko-saved-ts').textContent = 'Сохранено: ' + ts();
+  showToast('РКО сохранён: ' + docnum, 'success');
+}
+function rkoPost() {
+  const sum = parseFloat(document.getElementById('rko-sum').value) || 0;
+  if (sum <= 0) { showToast('Укажите сумму выдачи', 'warning'); return; }
+  if (1369.53 - sum < 0) { showToast('Недостаточно средств в кассе', 'error'); return; }
+  const docnum = 'РКО-' + Date.now().toString().slice(-6);
+  document.getElementById('rko-num').textContent = docnum;
+  document.getElementById('rko-status').className = 'status-badge status-posted';
+  document.getElementById('rko-status').innerHTML = '<span class="dot"></span>Проведено';
+  document.getElementById('rko-saved-ts').textContent = 'Проведено: ' + ts();
+  showToast('РКО проведён: ' + docnum, 'success');
+}
+
+/* Списки ПКО/РКО demo */
+function loadPKOList() {
+  const demo = [
+    ['ПКО-240601','01.06.2026','01.06.2026','АО «Комитет казначейства»','1010','1280','250 000,00','Получение по чеку','Проведено'],
+    ['ПКО-240610','10.06.2026','10.06.2026','Иванов И.И.','1010','1261','15 000,00','Возврат подотчётных сумм','Проведено'],
+    ['ПКО-240615','15.06.2026','15.06.2026','ТОО «АБС Финанс»','1010','1232','32 500,00','Поступление от реализации','Сохранено'],
+  ];
+  const tbody = document.getElementById('pko-tbody');
+  tbody.innerHTML = demo.map((r,i)=>`<tr>
+    <td style="text-align:center;color:var(--ink3);font-size:11px;">${i+1}</td>
+    <td style="font-family:monospace;font-size:11.5px;">${r[0]}</td>
+    <td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>
+    <td>${r[4]}</td><td>${r[5]}</td>
+    <td class="num-cell" style="font-weight:600;">${r[6]}</td>
+    <td>${r[7]}</td>
+    <td><span class="tag ${r[8]==='Проведено'?'tag-in':'tag-pend'}">${r[8]}</span></td>
+    <td><button class="btn-action btn-secondary" style="padding:3px 10px;font-size:11.5px;" onclick="showToast('Открыт ПКО ${r[0]}','success')">Открыть</button></td>
+  </tr>`).join('');
+  document.getElementById('pko-total').textContent = '297 500,00 KZT';
+  document.getElementById('pko-cnt').textContent = demo.length;
+}
+
+function loadRKOList() {
+  const demo = [
+    ['РКО-240602','02.06.2026','02.06.2026','Нурланов А.Б.','1261','1010','45 000,00','Выдача в подотчёт','Проведено'],
+    ['РКО-240611','11.06.2026','11.06.2026','Иванов И.И.','3241','1010','180 000,00','Выплата заработной платы','Проведено'],
+    ['РКО-240618','18.06.2026','18.06.2026','Петрова А.М.','3230','1010','12 000,00','Выплата стипендии','Сохранено'],
+  ];
+  const tbody = document.getElementById('rko-tbody');
+  tbody.innerHTML = demo.map((r,i)=>`<tr>
+    <td style="text-align:center;color:var(--ink3);font-size:11px;">${i+1}</td>
+    <td style="font-family:monospace;font-size:11.5px;">${r[0]}</td>
+    <td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>
+    <td>${r[4]}</td><td>${r[5]}</td>
+    <td class="num-cell" style="font-weight:600;">${r[6]}</td>
+    <td>${r[7]}</td>
+    <td><span class="tag ${r[8]==='Проведено'?'tag-out':'tag-pend'}">${r[8]}</span></td>
+    <td><button class="btn-action btn-secondary" style="padding:3px 10px;font-size:11.5px;" onclick="showToast('Открыт РКО ${r[0]}','success')">Открыть</button></td>
+  </tr>`).join('');
+  document.getElementById('rko-total').textContent = '237 000,00 KZT';
+  document.getElementById('rko-cnt').textContent = demo.length;
+}
+
+/* Журнал КО-3а */
+function loadJKD() {
+  const demo = [
+    ['01.06.2026','ПКО-240601','ПКО','АО «Комитет казначейства»','1010','1280','250 000,00','','Получение по чеку','Проведено'],
+    ['02.06.2026','РКО-240602','РКО','Нурланов А.Б.','1261','1010','','45 000,00','Выдача в подотчёт','Проведено'],
+    ['10.06.2026','ПКО-240610','ПКО','Иванов И.И.','1010','1261','15 000,00','','Возврат подотчётных','Проведено'],
+    ['11.06.2026','РКО-240611','РКО','Иванов И.И.','3241','1010','','180 000,00','Выплата зарплаты','Проведено'],
+    ['15.06.2026','ПКО-240615','ПКО','ТОО «АБС Финанс»','1010','1232','32 500,00','','От реализации','Сохранено'],
+    ['18.06.2026','РКО-240618','РКО','Петрова А.М.','3230','1010','','12 000,00','Стипендия','Сохранено'],
+  ];
+  const tbody = document.getElementById('jkd-tbody');
+  tbody.innerHTML = demo.map((r,i)=>`<tr>
+    <td style="text-align:center;color:var(--ink3);font-size:11px;">${i+1}</td>
+    <td>${r[0]}</td>
+    <td style="font-family:monospace;font-size:11.5px;">${r[1]}</td>
+    <td><span class="tag ${r[2]==='ПКО'?'tag-in':'tag-out'}">${r[2]}</span></td>
+    <td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td>
+    <td class="num-cell" style="color:var(--green);font-weight:600;">${r[6]}</td>
+    <td class="num-cell" style="color:var(--red);font-weight:600;">${r[7]}</td>
+    <td>${r[8]}</td>
+    <td><span class="tag ${r[9]==='Проведено'?'tag-in':'tag-pend'}">${r[9]}</span></td>
+  </tr>`).join('');
+  document.getElementById('jkd-in').textContent = '297 500,00 KZT';
+  document.getElementById('jkd-out').textContent = '237 000,00 KZT';
+  document.getElementById('jkd-cnt').textContent = demo.length;
+  showToast('Журнал КО-3а сформирован', 'success');
+}
+
+/* Отчёты generic */
+function navGenericRpt(code, name) {
+  document.getElementById('grpt-crumb').textContent = code;
+  document.getElementById('grpt-title').textContent = code + ' — ' + name;
+  document.getElementById('grpt-tbody').innerHTML = '<tr><td colspan="8" class="empty-td">Нажмите «Сформировать» для загрузки данных</td></tr>';
+  document.getElementById('grpt-in').textContent = '—';
+  document.getElementById('grpt-out').textContent = '—';
+  document.getElementById('grpt-close').textContent = '—';
+  history.push('generic-rpt');
+  showScreen('generic-rpt');
+}
+
+function runGenRpt() {
+  const demo = [
+    ['01.06.2026','ПКО-240601','АО «Комитет казначейства»','1280','250 000,00',''],
+    ['02.06.2026','РКО-240602','Нурланов А.Б.','1261','','45 000,00'],
+    ['10.06.2026','ПКО-240610','Иванов И.И.','1261','15 000,00',''],
+    ['11.06.2026','РКО-240611','Иванов И.И.','3241','','180 000,00'],
+    ['15.06.2026','ПКО-240615','ТОО «АБС Финанс»','1232','32 500,00',''],
+    ['18.06.2026','РКО-240618','Петрова А.М.','3230','','12 000,00'],
+  ];
+  const names = ['Получение по чеку','Выдача в подотчёт','Возврат подотчётных','Выплата зарплаты','Поступление от реализации','Выплата стипендии'];
+  const tbody = document.getElementById('grpt-tbody');
+  tbody.innerHTML = demo.map((r,i)=>`<tr>
+    <td style="text-align:center;color:var(--ink3);font-size:11px;">${i+1}</td>
+    <td>${r[0]}</td><td style="font-family:monospace;font-size:11.5px;">${r[1]}</td>
+    <td>${r[2]}</td><td>${r[3]}</td>
+    <td class="num-cell" style="color:var(--green);font-weight:${r[4]?'600':'400'};">${r[4]||'—'}</td>
+    <td class="num-cell" style="color:var(--red);font-weight:${r[5]?'600':'400'};">${r[5]||'—'}</td>
+    <td>${names[i]}</td>
+  </tr>`).join('');
+  document.getElementById('grpt-in').textContent = '297 500,00 KZT';
+  document.getElementById('grpt-out').textContent = '237 000,00 KZT';
+  document.getElementById('grpt-close').textContent = '1 632,53 KZT';
+  showToast('Отчёт сформирован', 'success');
+}
+
+/* UTILS */
+function fmt(n) { return n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function ts() { return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+
+let toastTimer = null;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.className = 'toast show' + (type ? ' '+type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
