@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>е-Минфин · ИАИС</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --p:       #214053;
+      --p-dark:  #182e3c;
+      --p-mid:   #2d5a75;
+      --p-light: #3d7a9e;
+      --p-50:    #e8f2f7;
+      --p-100:   #cde3ef;
+      --white:   #ffffff;
+      --surface: #f3f6f9;
+      --surface2:#eaeff4;
+      --border:  #d2dde6;
+      --border2: #baccda;
+      --ink:     #192d3a;
+      --ink2:    #3a5a6e;
+      --ink3:    #6a8a9e;
+      --ink4:    #9ab5c5;
+      --green:   #167a4a;
+      --green-bg:#e0f2ea;
+      --amber:   #b06010;
+      --amber-bg:#fef3e2;
+      --radius:  14px;
+      --radius-s: 9px;
+      --shadow:  0 2px 10px rgba(33,64,83,.1);
+      --shadow-l:0 8px 32px rgba(33,64,83,.16);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+      color: var(--ink);
+      background: var(--surface);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ═══════════════════════════════════════
+       LOGIN
+    ═══════════════════════════════════════ */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      background: linear-gradient(145deg, #172e3d 0%, #214053 45%, #1e4d66 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative blobs */
+    .login-wrap::before, .login-wrap::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.18;
+    }
+    .login-wrap::before {
+      width: 500px; height: 500px;
+      background: #5bb8f5;
+      top: -120px; left: -100px;
+    }
+    .login-wrap::after {
+      width: 400px; height: 400px;
+      background: #3df5c0;
+      bottom: -80px; right: -80px;
+    }
+
+    /* Left branding panel */
+    .login-brand {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 64px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-brand-mark {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,.15);
+      border: 2px solid rgba(255,255,255,.3);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px; font-weight: 800; color: white;
+      margin-bottom: 28px;
+      letter-spacing: -1px;
+    }
+
+    .login-brand h1 {
+      font-size: 38px; font-weight: 800; color: white;
+      letter-spacing: -0.5px; line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .login-brand p {
+      font-size: 16px; color: rgba(255,255,255,.6);
+      line-height: 1.6; max-width: 380px;
+    }
+
+    .login-brand-modules {
+      margin-top: 40px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .login-module-chip {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 10px;
+      padding: 9px 16px;
+      width: fit-content;
+    }
+
+    .login-module-chip-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+
+    .login-module-chip span {
+      font-size: 13px; color: rgba(255,255,255,.8); font-weight: 500;
+    }
+
+    /* Right form panel */
+    .login-form-panel {
+      width: 440px;
+      flex-shrink: 0;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 56px 48px;
+      position: relative;
+      z-index: 1;
+      box-shadow: -20px 0 60px rgba(0,0,0,.2);
+    }
+
+    .login-form-logo {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 36px;
+    }
+    .login-form-logo-mark {
+      width: 40px; height: 40px;
+      background: var(--p);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; color: white;
+    }
+    .login-form-logo-name {
+      font-size: 19px; font-weight: 700; color: var(--p);
+      line-height: 1.2;
+    }
+    .login-form-logo-sub {
+      font-size: 11.5px; color: var(--ink3);
+      margin-top: 2px;
+    }
+
+    .login-title {
+      font-size: 21px; font-weight: 700; color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .login-desc {
+      font-size: 13.5px; color: var(--ink3);
+      margin-bottom: 30px; line-height: 1.5;
+    }
+
+    .form-field { margin-bottom: 18px; }
+    .form-field label {
+      display: block;
+      font-size: 12.5px; font-weight: 600;
+      color: var(--ink2);
+      margin-bottom: 6px;
+      letter-spacing: 0.01em;
+    }
+    .form-field input {
+      width: 100%; height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-s);
+      padding: 0 14px;
+      font-size: 14px; color: var(--ink);
+      background: white; outline: none;
+      font-family: inherit;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .form-field input:focus {
+      border-color: var(--p);
+      box-shadow: 0 0 0 3px rgba(33,64,83,.1);
+    }
+    .form-field input::placeholder { color: var(--ink4); }
+
+    .btn-login {
+      width: 100%; height: 46px;
+      background: var(--p);
+      color: white; border: none;
+      border-radius: var(--radius-s);
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: background .15s, transform .1s, box-shadow .15s;
+      margin-top: 6px;
+      letter-spacing: 0.01em;
+    }
+    .btn-login:hover { background: var(--p-mid); box-shadow: 0 4px 14px rgba(33,64,83,.3); }
+    .btn-login:active { transform: scale(.99); }
+
+    .login-err {
+      display: none;
+      margin-top: 12px;
+      background: #fef2f2; border: 1px solid #fca5a5;
+      border-radius: var(--radius-s);
+      padding: 10px 14px;
+      font-size: 13px; color: #b91c1c;
+      align-items: center; gap: 8px;
+    }
+    .login-err.visible { display: flex; }
+
+    .login-form-footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--ink4);
+    }
+    .status-dot-green {
+      display: inline-block;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #22c55e; margin-right: 5px;
+    }
+
+    /* ═══════════════════════════════════════
+       DASHBOARD
+    ═══════════════════════════════════════ */
+    .dash-wrap {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      background: var(--p);
+      height: 62px;
+      display: flex; align-items: center;
+      padding: 0 32px;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(33,64,83,.35);
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .header-mark {
+      width: 38px; height: 38px;
+      background: rgba(255,255,255,.15);
+      border: 1.5px solid rgba(255,255,255,.28);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: white;
+      flex-shrink: 0;
+    }
+
+    .header-brand { flex: 1; }
+    .header-brand-name {
+      font-size: 17px; font-weight: 700; color: white;
+      letter-spacing: -0.2px;
+    }
+    .header-brand-sub {
+      font-size: 11px; color: rgba(255,255,255,.6);
+      margin-top: 1px;
+    }
+
+    .header-right {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .header-user-info { text-align: right; }
+    .header-user-name { font-size: 13px; font-weight: 600; color: white; }
+    .header-user-role { font-size: 11px; color: rgba(255,255,255,.55); }
+    .header-avatar {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,.2);
+      border: 1.5px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: white;
+    }
+    .header-logout {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      color: white;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12.5px; font-weight: 500;
+      cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; gap: 6px;
+      transition: background .15s;
+    }
+    .header-logout:hover { background: rgba(255,255,255,.22); }
+
+    /* Breadcrumb / page title bar */
+    .page-bar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+    }
+    .page-crumb {
+      font-size: 12px; color: var(--ink3);
+      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 4px;
+    }
+    .page-crumb b { color: var(--ink2); font-weight: 600; }
+    .page-title-text {
+      font-size: 19px; font-weight: 700; color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+    .page-subtitle {
+      font-size: 13px; color: var(--ink3); margin-top: 2px;
+    }
+
+    /* Content */
+    .dash-content {
+      flex: 1;
+      padding: 28px 32px;
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .systems-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 22px;
+    }
+
+    /* System card */
+    .sys-card {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: box-shadow .2s;
+    }
+    .sys-card:hover { box-shadow: var(--shadow-l); }
+
+    .sys-card-head {
+      background: var(--p);
+      padding: 18px 22px;
+      display: flex; align-items: center; gap: 14px;
+    }
+
+    .sys-card-head-icon {
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.15);
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sys-card-head-info { flex: 1; }
+    .sys-card-head-title {
+      font-size: 16px; font-weight: 700; color: white;
+      line-height: 1.2;
+    }
+    .sys-card-head-sub {
+      font-size: 12px; color: rgba(255,255,255,.6);
+      margin-top: 3px;
+    }
+
+    .sys-card-badge {
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px; font-weight: 600;
+      color: rgba(255,255,255,.9);
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    .sys-card-body { padding: 4px 0 4px; }
+
+    /* Sub-item row */
+    .sub-row {
+      display: flex; align-items: center; gap: 11px;
+      padding: 10px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background .12s;
+      position: relative;
+    }
+    .sub-row:last-child { border-bottom: none; }
+    .sub-row:hover { background: var(--p-50); }
+
+    .sub-row.active {
+      background: var(--p-50);
+    }
+    .sub-row.active .sub-label {
+      color: var(--p); font-weight: 600;
+    }
+
+    .sub-num {
+      font-size: 11px; font-weight: 600;
+      color: var(--ink4);
+      width: 22px; flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-icon {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      background: var(--p-50);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: background .12s;
+    }
+    .sub-row:hover .sub-icon { background: var(--p-100); }
+
+    .sub-label {
+      flex: 1;
+      font-size: 13.5px; color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .sub-tag {
+      font-size: 10.5px; font-weight: 600;
+      padding: 3px 9px; border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .sub-tag.green { background: var(--green-bg); color: var(--green); }
+    .sub-tag.amber { background: var(--amber-bg); color: var(--amber); }
+
+    .sub-arrow {
+      color: var(--ink4); flex-shrink: 0;
+      transition: transform .15s, color .12s;
+    }
+    .sub-row:hover .sub-arrow { color: var(--p); transform: translateX(3px); }
+
+    /* Bottom status bar */
+    .status-bar {
+      background: white;
+      border-top: 1px solid var(--border);
+      padding: 10px 32px;
+      display: flex; align-items: center; gap: 20px;
+      font-size: 11.5px; color: var(--ink4);
+    }
+    .status-bar span:last-child { margin-left: auto; }
+
+    /* ═══════════════════════════════════════
+       MODAL
+    ═══════════════════════════════════════ */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(24,46,60,.55);
+      z-index: 300;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: var(--radius);
+      padding: 36px;
+      max-width: 380px; width: 90%;
+      box-shadow: 0 24px 64px rgba(0,0,0,.22);
+      text-align: center;
+      animation: popIn .2s ease-out;
+    }
+    .modal-icon {
+      width: 54px; height: 54px;
+      background: var(--p-50);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .modal-title {
+      font-size: 17px; font-weight: 700; color: var(--ink);
+      margin-bottom: 9px;
+    }
+    .modal-desc {
+      font-size: 13.5px; color: var(--ink3);
+      line-height: 1.55; margin-bottom: 26px;
+    }
+    .modal-btn {
+      background: var(--p); color: white;
+      border: none; border-radius: var(--radius-s);
+      padding: 11px 30px;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: background .15s;
+    }
+    .modal-btn:hover { background: var(--p-mid); }
+
+    /* ═══════════════════════════════════════
+       UTILITIES
+    ═══════════════════════════════════════ */
+    .hidden { display: none !important; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp .28s ease-out; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-7px); }
+      40%,80%  { transform: translateX(7px); }
+    }
+    .shake { animation: shake .38s ease; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     АВТОРИЗАЦИЯ
+════════════════════════════════════════════════ -->
+<div id="login-page" class="login-wrap">
+
+  <!-- Left: branding -->
+  <div class="login-brand">
+    <div class="login-brand-mark">е</div>
+    <h1>е-Минфин</h1>
+    <p>Интегрированная автоматизированная информационная система управления государственными финансами</p>
+    <div class="login-brand-modules">
+      <div class="login-module-chip">
+        <div class="login-module-chip-dot"></div>
+        <span>Бухгалтерский учёт</span>
+      </div>
+      <div class="login-module-chip">
+        <div class="login-module-chip-dot"></div>
+        <span>Управление персоналом</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: form -->
+  <div class="login-form-panel">
+    <div class="login-form-logo">
+      <div class="login-form-logo-mark">е</div>
+      <div>
+        <div class="login-form-logo-name">е-Минфин</div>
+        <div class="login-form-logo-sub">ИАИС · Единый портал</div>
+      </div>
+    </div>
+
+    <div class="login-title">Вход в систему</div>
+    <div class="login-desc">Введите учётные данные для доступа к подсистемам</div>
+
+    <div class="form-field">
+      <label for="f-user">Имя пользователя</label>
+      <input id="f-user" type="text" placeholder="user@minfin.kz" autocomplete="username" />
+    </div>
+    <div class="form-field">
+      <label for="f-pass">Пароль</label>
+      <input id="f-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+
+    <div class="login-err" id="login-err">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>
+      </svg>
+      Введите имя пользователя и пароль
+    </div>
+
+    <button class="btn-login" onclick="doLogin()">Войти в систему</button>
+
+    <div class="login-form-footer">
+      <span><span class="status-dot-green"></span>Система работает</span>
+      <span>АО «ЦЭФ» · 2026</span>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════
+     ДАШБОРД
+════════════════════════════════════════════════ -->
+<div id="dash-page" class="dash-wrap hidden">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-mark">е</div>
+    <div class="header-brand">
+      <div class="header-brand-name">е-Минфин</div>
+      <div class="header-brand-sub">Бухгалтерский учёт и Управление персоналом</div>
+    </div>
+    <div class="header-right">
+      <div class="header-user-info">
+        <div class="header-user-name">Айгерим Нурланова</div>
+        <div class="header-user-role">Бухгалтер · ГУ F000</div>
+      </div>
+      <div class="header-avatar">АН</div>
+      <button class="header-logout" onclick="doLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+        </svg>
+        Выход
+      </button>
+    </div>
+  </header>
+
+  <!-- Page title bar -->
+  <div class="page-bar">
+    <div class="page-crumb">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      ИАИС «е-Минфин»
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      <b>Главное меню</b>
+    </div>
+    <div class="page-title-text">Подсистемы</div>
+    <div class="page-subtitle">Выберите подсистему для начала работы</div>
+  </div>
+
+  <!-- Cards -->
+  <div class="dash-content fade-up">
+    <div class="systems-grid">
+
+      <!-- ── 1. БУХГАЛТЕРСКИЙ УЧЁТ ────────────────────────── -->
+      <div class="sys-card">
+        <div class="sys-card-head">
+          <div class="sys-card-head-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <path d="M8 7h8M8 11h6M8 15h4"/>
+            </svg>
+          </div>
+          <div class="sys-card-head-info">
+            <div class="sys-card-head-title">Бухгалтерский учёт</div>
+            <div class="sys-card-head-sub">Финансовый учёт и отчётность</div>
+          </div>
+          <div class="sys-card-badge">9 модулей</div>
+        </div>
+        <div class="sys-card-body">
+
+          <!-- 1.1 -->
+          <div class="sub-row" onclick="openBudget()">
+            <span class="sub-num">1.1</span>
+            <div class="sub-icon" style="background:#cde3ef">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт по управлению бюджета</span>
+            <span class="sub-tag green">Открыть</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.2 — АКТИВНЫЙ МОДУЛЬ -->
+          <div class="sub-row active" onclick="openCreditors()">
+            <span class="sub-num">1.2</span>
+            <div class="sub-icon" style="background:#cde3ef">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="8" r="3.4"/>
+                <path d="M2.5 20a6.5 6.5 0 0 1 13 0"/>
+                <path d="M17 5.2a3.4 3.4 0 0 1 0 6.4M21.5 20a6.5 6.5 0 0 0-4-6"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт по кредиторам</span>
+            <span class="sub-tag green">Открыть</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.3 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">1.3</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M2 10h20"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт по дебиторам</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.4 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">1.4</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                <path d="M3 6h18"/>
+                <path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт по приобретению запасов, работ/услуг, ОС</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.5 -->
+          <div class="sub-row" onclick="window.location.href='Учет по ТМЗ (офлайн).html'">
+            <span class="sub-num">1.5</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт по ТМЗ</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.6 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">1.6</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <path d="M9 22V12h6v10"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт по долгосрочным активам</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.7 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">1.7</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт по главной книге</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.8 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">1.8</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт СВТ</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 1.9 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">1.9</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 3v5h5"/>
+                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M8 13h8M8 17h5"/>
+              </svg>
+            </div>
+            <span class="sub-label">Учёт ЛПО</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── 2. УПРАВЛЕНИЕ ПЕРСОНАЛОМ ──────────────────────── -->
+      <div class="sys-card">
+        <div class="sys-card-head">
+          <div class="sys-card-head-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              <path d="M21 21v-2a4 4 0 0 0-3-3.85"/>
+            </svg>
+          </div>
+          <div class="sys-card-head-info">
+            <div class="sys-card-head-title">Управление персоналом</div>
+            <div class="sys-card-head-sub">Кадры и организационный учёт</div>
+          </div>
+          <div class="sys-card-badge">6 модулей</div>
+        </div>
+        <div class="sys-card-body">
+
+          <!-- 2.1 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">2.1</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="7.5" y="1.5" width="9" height="5" rx="1.5"/>
+                <path d="M12 6.5v4"/>
+                <path d="M7.5 10.5H3a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h4.5"/>
+                <path d="M16.5 10.5H21a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-4.5"/>
+                <rect x="7.5" y="15.5" width="9" height="5" rx="1.5"/>
+                <rect x=".5" y="15.5" width="7" height="5" rx="1.5"/>
+                <rect x="16.5" y="15.5" width="7" height="5" rx="1.5"/>
+              </svg>
+            </div>
+            <span class="sub-label">Организационный менеджмент</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 2.2 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">2.2</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 21a8 8 0 0 1 16 0"/>
+              </svg>
+            </div>
+            <span class="sub-label">Кадровое администрирование</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 2.3 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">2.3</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <span class="sub-label">Управление временными данными</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 2.4 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">2.4</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21 4 19 2c-2-2-4-2-5.5-.5L10 5 1.8 6.2l3.3 3.3L3 12l3 3 2.5-2.1 3.3 3.3z"/>
+              </svg>
+            </div>
+            <span class="sub-label">Управление командировками</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 2.5 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">2.5</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4"/>
+                <circle cx="12" cy="10" r="2.5"/>
+              </svg>
+            </div>
+            <span class="sub-label">Самообслуживание</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+          <!-- 2.6 -->
+          <div class="sub-row" onclick="openDev()">
+            <span class="sub-num">2.6</span>
+            <div class="sub-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 20V10M12 20V4M6 20v-6"/>
+              </svg>
+            </div>
+            <span class="sub-label">Отчётность</span>
+            <svg class="sub-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /systems-grid -->
+  </div><!-- /dash-content -->
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span><span class="status-dot-green"></span>Все системы работают</span>
+    <span>ИАИС «е-Минфин» · v2.4.1 · 2026</span>
+    <span>АО «Центр электронных финансов»</span>
+  </div>
+
+</div><!-- /dash-wrap -->
+
+
+<!-- ════════════════════════════════════════════════
+     МОДАЛ — В РАЗРАБОТКЕ
+════════════════════════════════════════════════ -->
+<div id="dev-modal" class="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 8v4m0 4h.01"/>
+      </svg>
+    </div>
+    <div class="modal-title">Модуль в разработке</div>
+    <div class="modal-desc">Данный модуль находится в процессе разработки и будет доступен в следующей версии ИАИС «е-Минфин».</div>
+    <button class="modal-btn" onclick="closeModal()">Понятно</button>
+  </div>
+</div>
+
+
+<script>
+  // ── АВТОРИЗАЦИЯ ──────────────────────────────────
+  const loginPage = document.getElementById('login-page');
+  const dashPage  = document.getElementById('dash-page');
+  const loginErr  = document.getElementById('login-err');
+
+  document.getElementById('f-user').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('f-pass').focus();
+  });
+  document.getElementById('f-pass').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+
+  function doLogin() {
+    const u = document.getElementById('f-user').value.trim();
+    const p = document.getElementById('f-pass').value;
+    loginErr.classList.remove('visible');
+    if (!u || !p) {
+      loginErr.classList.add('visible');
+      const panel = document.querySelector('.login-form-panel');
+      panel.classList.remove('shake');
+      void panel.offsetWidth;
+      panel.classList.add('shake');
+      return;
+    }
+    loginPage.classList.add('hidden');
+    dashPage.classList.remove('hidden');
+  }
+
+  function doLogout() {
+    dashPage.classList.add('hidden');
+    loginPage.classList.remove('hidden');
+    document.getElementById('f-user').value = '';
+    document.getElementById('f-pass').value = '';
+    loginErr.classList.remove('visible');
+  }
+
+  // ── НАВИГАЦИЯ ─────────────────────────────────────
+  function openBudget() {
+    window.location.href = 'Учет по управлению бюджета (офлайн).html';
+  }
+
+  function openCreditors() {
+    window.location.href = 'Учет по кредиторам (офлайн).html';
+  }
+
+  function openDev() {
+    document.getElementById('dev-modal').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (!e || e.target === document.getElementById('dev-modal')) {
+      document.getElementById('dev-modal').classList.remove('open');
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.getElementById('dev-modal').classList.remove('open');
+  });
+</script>
+</body>
+</html>

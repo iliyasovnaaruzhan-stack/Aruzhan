@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>е-Минфин · Учёт по ТМЗ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --p:#214053; --p-dark:#182e3c; --p-mid:#2d5a75; --p-light:#3d7a9e;
+      --p-50:#e8f2f7; --p-100:#cde3ef; --white:#ffffff; --surface:#f3f6f9;
+      --surface2:#eaeff4; --border:#d2dde6; --border2:#baccda;
+      --ink:#192d3a; --ink2:#3a5a6e; --ink3:#6a8a9e; --ink4:#9ab5c5;
+      --green:#167a4a; --green-bg:#e0f2ea; --amber:#b06010; --amber-bg:#fef3e2;
+      --red:#b91c1c; --red-bg:#fef2f2; --blue:#1d4ed8; --blue-bg:#eff6ff;
+      --radius:12px; --radius-s:8px;
+      --shadow:0 2px 10px rgba(33,64,83,.1); --shadow-l:0 8px 32px rgba(33,64,83,.16);
+    }
+    body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Inter',sans-serif; color:var(--ink); background:var(--surface); min-height:100vh; -webkit-font-smoothing:antialiased; font-size:13px; }
+    .hidden { display:none !important; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation:fadeUp .24s ease-out; }
+
+    /* HEADER */
+    .header { background:var(--p); height:56px; display:flex; align-items:center; padding:0 28px; gap:14px; box-shadow:0 2px 12px rgba(33,64,83,.35); position:sticky; top:0; z-index:200; }
+    .header-back { display:flex; align-items:center; gap:7px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); color:white; padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:500; cursor:pointer; font-family:inherit; transition:background .15s; text-decoration:none; flex-shrink:0; }
+    .header-back:hover { background:rgba(255,255,255,.22); }
+    .header-mark { width:34px; height:34px; background:rgba(255,255,255,.15); border:1.5px solid rgba(255,255,255,.28); border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; color:white; flex-shrink:0; }
+    .header-brand { flex:1; }
+    .header-brand-name { font-size:15px; font-weight:700; color:white; }
+    .header-brand-sub  { font-size:11px; color:rgba(255,255,255,.6); margin-top:1px; }
+    .header-right { display:flex; align-items:center; gap:10px; }
+    .header-user-name { font-size:13px; font-weight:600; color:white; }
+    .header-user-role { font-size:11px; color:rgba(255,255,255,.55); text-align:right; }
+    .header-avatar { width:30px; height:30px; background:rgba(255,255,255,.2); border:1.5px solid rgba(255,255,255,.3); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:white; }
+
+    /* PAGE BAR */
+    .page-bar { background:white; border-bottom:1px solid var(--border); padding:12px 28px; }
+    .page-crumb { font-size:11.5px; color:var(--ink3); display:flex; align-items:center; gap:5px; margin-bottom:3px; flex-wrap:wrap; }
+    .page-crumb b { color:var(--ink2); font-weight:600; }
+    .page-title-text { font-size:17px; font-weight:700; color:var(--ink); }
+    .page-subtitle { font-size:12.5px; color:var(--ink3); margin-top:3px; }
+
+    /* HOME FOLDERS */
+    .home-content { flex:1; padding:28px; max-width:900px; margin:0 auto; width:100%; }
+    .section-label { font-size:12px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px; margin-top:24px; }
+    .section-label:first-child { margin-top:0; }
+    .folder-list { background:white; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+    .folder-row { display:flex; align-items:center; gap:14px; padding:15px 20px; cursor:pointer; border-bottom:1px solid var(--border); transition:background .12s; }
+    .folder-row:last-child { border-bottom:none; }
+    .folder-row:hover { background:var(--p-50); }
+    .folder-icon { width:38px; height:38px; border-radius:9px; background:var(--p-50); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .12s; }
+    .folder-row:hover .folder-icon { background:var(--p-100); }
+    .folder-info { flex:1; }
+    .folder-code { font-size:10.5px; font-weight:700; color:var(--ink3); letter-spacing:.04em; margin-bottom:2px; }
+    .folder-label { font-size:13.5px; font-weight:600; color:var(--ink); }
+    .folder-desc  { font-size:11.5px; color:var(--ink3); margin-top:2px; line-height:1.4; }
+    .folder-badge { font-size:10.5px; font-weight:600; padding:3px 10px; border-radius:10px; background:var(--green-bg); color:var(--green); flex-shrink:0; }
+    .folder-arrow { color:var(--ink4); flex-shrink:0; transition:transform .15s, color .12s; }
+    .folder-row:hover .folder-arrow { color:var(--p); transform:translateX(3px); }
+
+    /* SECTION SCREEN */
+    .sec-content { padding:24px 28px; max-width:1000px; }
+    .tx-group { margin-bottom:20px; }
+    .tx-group-title { font-size:11px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.06em; padding:8px 0 6px; border-bottom:1px solid var(--border); margin-bottom:0; display:flex; align-items:center; gap:8px; }
+    .tx-list { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+    .tx-row { display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .1s; }
+    .tx-row:last-child { border-bottom:none; }
+    .tx-row:hover { background:var(--p-50); }
+    .tx-dot { width:28px; height:28px; border-radius:7px; background:var(--p-50); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .tx-row:hover .tx-dot { background:var(--p-100); }
+    .tx-code { font-size:10.5px; font-weight:700; color:var(--p); min-width:70px; font-family:monospace; }
+    .tx-name { font-size:13px; color:var(--ink); flex:1; }
+    .tx-arr  { color:var(--ink4); transition:transform .15s, color .12s; }
+    .tx-row:hover .tx-arr { color:var(--p); transform:translateX(2px); }
+
+    /* ACTION BAR */
+    .action-bar { background:white; border-bottom:1px solid var(--border); padding:8px 28px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-action { display:flex; align-items:center; gap:6px; padding:7px 14px; border-radius:var(--radius-s); font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; border:1.5px solid transparent; transition:background .15s,box-shadow .15s,border-color .15s; }
+    .btn-primary { background:var(--p); color:white; border-color:var(--p); }
+    .btn-primary:hover { background:var(--p-mid); box-shadow:0 3px 10px rgba(33,64,83,.25); }
+    .btn-secondary { background:var(--p-50); color:var(--p); border-color:var(--p-100); }
+    .btn-secondary:hover { background:var(--p-100); border-color:var(--p); }
+    .btn-excel { background:#f0faf4; color:#167a4a; border-color:#a7d9be; }
+    .btn-excel:hover { background:#d8f0e3; border-color:var(--green); }
+    .btn-danger { background:var(--red-bg); color:var(--red); border-color:#fca5a5; }
+    .btn-danger:hover { background:#fee2e2; }
+    .btn-neutral { background:white; color:var(--ink2); border-color:var(--border2); }
+    .btn-neutral:hover { background:var(--surface); border-color:var(--p); color:var(--p); }
+    .action-sep { width:1px; height:28px; background:var(--border); flex-shrink:0; }
+
+    /* INFO STRIP */
+    .info-strip { background:white; border-bottom:1px solid var(--border); padding:8px 28px; display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+    .info-item { display:flex; align-items:center; gap:6px; }
+    .info-label { font-size:11px; font-weight:600; color:var(--ink3); text-transform:uppercase; letter-spacing:.03em; }
+    .info-value { font-size:12.5px; color:var(--ink); font-weight:500; }
+    .status-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:600; }
+    .status-badge .dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+    .status-new   { background:var(--blue-bg); color:var(--blue); }
+    .status-new .dot { background:var(--blue); }
+    .status-saved { background:var(--p-50); color:var(--p); }
+    .status-saved .dot { background:var(--p); }
+    .status-posted{ background:var(--green-bg); color:var(--green); }
+    .status-posted .dot { background:var(--green); }
+
+    /* FORMS */
+    .form-wrap { padding:20px 28px; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; margin-bottom:20px; }
+    .form-grid-3 { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
+    .form-group { display:flex; flex-direction:column; gap:5px; }
+    .form-group label { font-size:11.5px; font-weight:600; color:var(--ink2); }
+    .form-group input, .form-group select, .form-group textarea {
+      height:38px; border:1.5px solid var(--border); border-radius:var(--radius-s); padding:0 11px;
+      font-size:13px; color:var(--ink); background:white; outline:none; font-family:inherit;
+      transition:border-color .15s,box-shadow .15s; appearance:none;
+    }
+    .form-group textarea { height:auto; padding:8px 11px; resize:vertical; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color:var(--p); box-shadow:0 0 0 3px rgba(33,64,83,.1);
+    }
+    .form-group input[readonly] { background:var(--surface); color:var(--ink2); }
+    .form-group input::placeholder { color:var(--ink4); }
+    .form-section { font-size:11px; font-weight:700; color:var(--ink3); text-transform:uppercase; letter-spacing:.06em; padding:14px 0 8px; border-bottom:1px solid var(--border); margin-bottom:14px; }
+
+    /* TABLE */
+    .table-wrap { padding:16px 28px; overflow-x:auto; }
+    .data-table { width:100%; border-collapse:collapse; background:white; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--border); font-size:12.5px; }
+    .data-table thead tr { background:var(--p); color:white; }
+    .data-table thead th { padding:9px 10px; font-size:11px; font-weight:600; text-align:left; white-space:nowrap; border-right:1px solid rgba(255,255,255,.15); letter-spacing:.01em; }
+    .data-table thead th:last-child { border-right:none; }
+    .data-table tbody tr { border-bottom:1px solid var(--border); transition:background .1s; }
+    .data-table tbody tr:last-child { border-bottom:none; }
+    .data-table tbody tr:hover { background:var(--p-50); }
+    .data-table tbody td { padding:7px 10px; border-right:1px solid var(--border); vertical-align:middle; }
+    .data-table tbody td:last-child { border-right:none; }
+    .td-num { text-align:center; color:var(--ink3); font-size:11px; background:var(--surface); width:36px; }
+    .cell-input { width:100%; border:none; outline:none; background:transparent; font-family:inherit; font-size:12.5px; color:var(--ink); padding:2px 4px; border-radius:4px; transition:background .1s,box-shadow .1s; }
+    .cell-input:focus { background:white; box-shadow:0 0 0 2px rgba(33,64,83,.18); }
+    .cell-input.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .cell-input::placeholder { color:var(--ink4); }
+    .cell-select { appearance:auto; cursor:pointer; }
+    .btn-del-row { background:none; border:none; cursor:pointer; color:var(--ink4); padding:3px 6px; border-radius:5px; font-size:14px; line-height:1; transition:color .12s,background .12s; display:flex; align-items:center; }
+    .btn-del-row:hover { color:var(--red); background:var(--red-bg); }
+    .empty-td { text-align:center; color:var(--ink4); padding:32px 16px !important; font-size:13px; }
+    .table-footer { background:white; border-top:2px solid var(--p-100); padding:10px 28px; display:flex; align-items:center; gap:20px; }
+    .footer-label { font-size:11.5px; font-weight:700; color:var(--ink2); }
+    .footer-sum   { font-size:14px; font-weight:700; color:var(--p); font-variant-numeric:tabular-nums; }
+
+    /* STATUS BAR */
+    .status-bar { background:white; border-top:1px solid var(--border); padding:8px 28px; display:flex; align-items:center; gap:20px; font-size:11px; color:var(--ink4); }
+    .status-bar span:last-child { margin-left:auto; }
+
+    /* TOAST */
+    .toast { position:fixed; bottom:20px; right:20px; background:var(--ink); color:white; padding:11px 18px; border-radius:var(--radius-s); font-size:13px; font-weight:500; box-shadow:var(--shadow-l); z-index:9999; display:flex; align-items:center; gap:9px; opacity:0; transform:translateY(8px); transition:opacity .22s,transform .22s; pointer-events:none; }
+    .toast.show { opacity:1; transform:translateY(0); }
+    .toast.success { background:#15803d; }
+    .toast.warning { background:var(--amber); }
+    .toast.error   { background:var(--red); }
+
+    /* MODAL */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:500; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .modal-box { background:white; border-radius:var(--radius); box-shadow:var(--shadow-l); width:100%; max-width:480px; overflow:hidden; }
+    .modal-head { padding:18px 22px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .modal-title { font-size:15px; font-weight:700; color:var(--ink); }
+    .modal-close { background:none; border:none; cursor:pointer; color:var(--ink3); padding:4px; border-radius:6px; font-size:18px; line-height:1; }
+    .modal-close:hover { background:var(--surface); color:var(--ink); }
+    .modal-body { padding:20px 22px; }
+    .modal-foot { padding:14px 22px; border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end; }
+
+    /* TABS */
+    .tabs { display:flex; gap:2px; background:var(--surface); border-bottom:1px solid var(--border); padding:0 28px; }
+    .tab-btn { padding:10px 16px; font-size:12.5px; font-weight:600; color:var(--ink3); cursor:pointer; border:none; background:none; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s,border-color .15s; font-family:inherit; }
+    .tab-btn.active { color:var(--p); border-bottom-color:var(--p); }
+    .tab-btn:hover:not(.active) { color:var(--ink2); }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+
+    /* SELECT CARD */
+    .select-body { flex:1; display:flex; align-items:center; justify-content:center; padding:40px 24px; }
+    .select-card { background:white; border-radius:var(--radius); border:1px solid var(--border); box-shadow:var(--shadow-l); padding:28px 32px; width:100%; max-width:520px; }
+    .select-card-head { display:flex; align-items:center; gap:14px; margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid var(--border); }
+    .select-card-icon { width:44px; height:44px; background:var(--p-50); border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .select-card-title { font-size:15px; font-weight:700; color:var(--ink); }
+    .select-card-sub   { font-size:12px; color:var(--ink3); margin-top:2px; }
+    .form-grp { margin-bottom:16px; }
+    .form-grp label { display:block; font-size:12px; font-weight:600; color:var(--ink2); margin-bottom:5px; }
+    .form-grp input, .form-grp select { width:100%; height:40px; border:1.5px solid var(--border); border-radius:var(--radius-s); padding:0 12px; font-size:13.5px; color:var(--ink); background:white; outline:none; font-family:inherit; transition:border-color .15s,box-shadow .15s; appearance:none; }
+    .form-grp input:focus, .form-grp select:focus { border-color:var(--p); box-shadow:0 0 0 3px rgba(33,64,83,.1); }
+    .btn-exec { width:100%; height:42px; background:var(--p); color:white; border:none; border-radius:var(--radius-s); font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; margin-top:8px; transition:background .15s; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .btn-exec:hover { background:var(--p-mid); }
+    .form-err { display:none; margin-top:10px; background:var(--red-bg); border:1px solid #fca5a5; border-radius:var(--radius-s); padding:9px 12px; font-size:12.5px; color:var(--red); }
+    .form-err.visible { display:block; }
+
+    /* REPORT */
+    .report-params { background:white; border:1px solid var(--border); border-radius:var(--radius); padding:20px 24px; margin-bottom:20px; box-shadow:var(--shadow); }
+    .report-table-wrap { background:white; border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); }
+    .report-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .report-table th { background:var(--p); color:white; padding:9px 12px; font-size:11px; font-weight:600; text-align:left; border-right:1px solid rgba(255,255,255,.15); white-space:nowrap; }
+    .report-table th:last-child { border-right:none; }
+    .report-table td { padding:8px 12px; border-bottom:1px solid var(--border); border-right:1px solid var(--border); vertical-align:middle; }
+    .report-table td:last-child { border-right:none; }
+    .report-table tr:last-child td { border-bottom:none; }
+    .report-table tr:hover td { background:var(--p-50); }
+    .num-cell { text-align:right; font-variant-numeric:tabular-nums; }
+    .tag { display:inline-flex; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:600; }
+    .tag-in  { background:var(--green-bg); color:var(--green); }
+    .tag-out { background:var(--red-bg); color:var(--red); }
+    .tag-mv  { background:var(--blue-bg); color:var(--blue); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <button class="header-back" onclick="goBack()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    Назад
+  </button>
+  <div class="header-mark">е</div>
+  <div class="header-brand">
+    <div class="header-brand-name">е-Минфин · Учёт по ТМЗ</div>
+    <div class="header-brand-sub" id="header-sub">АРМ по материалам</div>
+  </div>
+  <div class="header-right">
+    <div>
+      <div class="header-user-name">Айгерим Нурланова</div>
+      <div class="header-user-role">Бухгалтер · ГУ F000</div>
+    </div>
+    <div class="header-avatar">АН</div>
+  </div>
+</header>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      ИАИС «е-Минфин»
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      <b>Учёт по ТМЗ</b>
+    </div>
+    <div class="page-title-text">АРМ по материалам</div>
+    <div class="page-subtitle">Выберите раздел для начала работы</div>
+  </div>
+  <div class="home-content fade-up">
+    <div class="section-label">Разделы модуля</div>
+    <div class="folder-list">
+
+      <!-- Основные данные -->
+      <div class="folder-row" onclick="nav('osndat')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-label">Основные данные</div>
+          <div class="folder-desc">Создание, изменение и просмотр карточек материалов (ММ01, ММ02, ММ03). Настройка номенклатуры и видов материалов.</div>
+        </div>
+        <span class="folder-badge">3 транзакции</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <!-- Учет запасов -->
+      <div class="folder-row" onclick="nav('uchet')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-label">Учет запасов</div>
+          <div class="folder-desc">Ведение МОЛ, операции с запасами (MIGO), электронные документы, накладные, журналы перемещений, резервирование.</div>
+        </div>
+        <span class="folder-badge">18 транзакций</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <!-- Отчеты -->
+      <div class="folder-row" onclick="nav('otchety')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-label">Отчеты</div>
+          <div class="folder-desc">Формы движения запасов, ведомости, журналы учёта, карточки складского учёта и специализированные отчёты по ТМЗ.</div>
+        </div>
+        <span class="folder-badge">35 отчётов</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+      <!-- Стандартные отчеты -->
+      <div class="folder-row" onclick="nav('standart')">
+        <div class="folder-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17H5a2 2 0 0 0-2 2"/><path d="M11 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="m15 7 5 5-5 5"/><path d="M20 12H9"/></svg>
+        </div>
+        <div class="folder-info">
+          <div class="folder-label">Стандартные отчеты</div>
+          <div class="folder-desc">Стандартные системные отчёты SAP: оборотно-сальдовые ведомости, сводные данные по запасам, сверка остатков.</div>
+        </div>
+        <span class="folder-badge">4 отчёта</span>
+        <svg class="folder-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ОСНОВНЫЕ ДАННЫЕ SCREEN -->
+<div id="screen-osndat" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+      ИАИС «е-Минфин» › Учёт по ТМЗ ›
+      <b>Основные данные</b>
+    </div>
+    <div class="page-title-text">Основные данные</div>
+    <div class="page-subtitle">Создание, изменение и просмотр карточек материалов</div>
+  </div>
+  <div class="sec-content fade-up">
+    <div class="tx-group">
+      <div class="tx-list">
+        <div class="tx-row" onclick="nav('mm01')">
+          <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+          <span class="tx-code">ММ01</span>
+          <span class="tx-name">Создание материала</span>
+          <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
+        <div class="tx-row" onclick="nav('mm02')">
+          <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div>
+          <span class="tx-code">ММ02</span>
+          <span class="tx-name">Изменение материала</span>
+          <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
+        <div class="tx-row" onclick="nav('mm03')">
+          <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <span class="tx-code">ММ03</span>
+          <span class="tx-name">Просмотр материала</span>
+          <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MM01 СОЗДАНИЕ МАТЕРИАЛА -->
+<div id="screen-mm01" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Основные данные › <b>ММ01</b></div>
+    <div class="page-title-text">ММ01 — Создание материала (Первый экран)</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="doSaveGen('mm01')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Сохранить
+    </button>
+    <button class="btn-action btn-neutral" onclick="nav('osndat')">Отменить</button>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(this,'mm01-t1')">Выбор ракурсов</button>
+    <button class="tab-btn" onclick="switchTab(this,'mm01-t2')">Организационные уровни</button>
+    <button class="tab-btn" onclick="switchTab(this,'mm01-t3')">Данные</button>
+  </div>
+  <div id="mm01-t1" class="tab-content active">
+    <div class="form-wrap">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Материал (номер)</label>
+          <input type="text" placeholder="Автоматически при сохранении" readonly>
+        </div>
+        <div class="form-group">
+          <label>Вид материала *</label>
+          <select id="mm01-vid">
+            <option value="">— выберите вид —</option>
+            <option value="1311">1311 Строительный материал</option>
+            <option value="1312">1312 Мат-лДляУчебИНаучЦел</option>
+            <option value="1313">1313 МедикамИПеревязочные</option>
+            <option value="1314">1314 Продукты питания</option>
+            <option value="1315">1315 Топливо, ГСМ</option>
+            <option value="1316">1316 ХозМат-лИКанцПринадл</option>
+            <option value="1317">1317 СпецодеждаПредмИндПол</option>
+            <option value="1318">1318 Запасные части</option>
+            <option value="1319">1319 Прочие материалы</option>
+            <option value="1320">1320 Незавершенное пр-во</option>
+            <option value="1330">1330 Готовая продукция</option>
+            <option value="1340">1340 Товары</option>
+            <option value="1341">1341 Имущ.обр в соб госуд</option>
+            <option value="1342">1342 Прочие товары</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Наименование материала *</label>
+          <input type="text" placeholder="Введите наименование">
+        </div>
+        <div class="form-group">
+          <label>Номер образца</label>
+          <input type="text" placeholder="">
+        </div>
+        <div class="form-group">
+          <label>Материал-образец</label>
+          <input type="text" placeholder="">
+        </div>
+      </div>
+      <div class="form-section">Ракурсы для выбора</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox" checked> Основные данные 1
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox" checked> Основные данные 2
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox" checked> Закупка
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox"> MRP 1
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox"> MRP 2
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox" checked> Управление запасами
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox"> Учет
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:white;font-size:12.5px;">
+          <input type="checkbox"> Классификация
+        </label>
+      </div>
+    </div>
+  </div>
+  <div id="mm01-t2" class="tab-content">
+    <div class="form-wrap">
+      <div class="form-grid">
+        <div class="form-group"><label>Завод *</label><input type="text" value="F000" placeholder="Код завода"></div>
+        <div class="form-group"><label>Склад</label><input type="text" placeholder="Код склада (необязательно)"></div>
+        <div class="form-group"><label>Организация закупок</label><input type="text" placeholder="Орг. закупок"></div>
+        <div class="form-group"><label>Группа закупок</label><input type="text" placeholder="Группа закупок"></div>
+      </div>
+    </div>
+  </div>
+  <div id="mm01-t3" class="tab-content">
+    <div class="form-wrap">
+      <div class="form-section">Основные данные</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Базовая единица измерения *</label>
+          <select><option>шт</option><option>кг</option><option>л</option><option>м</option><option>м²</option><option>м³</option><option>компл</option><option>уп</option></select>
+        </div>
+        <div class="form-group"><label>Старый номер материала</label><input type="text" placeholder=""></div>
+        <div class="form-group"><label>Группа материалов</label><input type="text" placeholder=""></div>
+        <div class="form-group"><label>Лабораторный/офисный отдел</label><input type="text" placeholder=""></div>
+      </div>
+      <div class="form-section">Размеры / вес</div>
+      <div class="form-grid form-grid-3">
+        <div class="form-group"><label>Вес нетто</label><input type="number" placeholder="0.000" step="0.001" min="0"></div>
+        <div class="form-group"><label>Вес брутто</label><input type="number" placeholder="0.000" step="0.001" min="0"></div>
+        <div class="form-group"><label>Ед. веса</label><select><option>кг</option><option>г</option><option>т</option></select></div>
+      </div>
+      <div class="form-section">Закупка</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Группа закупок</label><input type="text" placeholder=""></div>
+        <div class="form-group"><label>Время поставки (дни)</label><input type="number" placeholder="0" min="0"></div>
+        <div class="form-group"><label>Признак закупки</label>
+          <select><option value="">— выберите —</option><option value="F">F Внешняя закупка</option><option value="E">E Собственное производство</option><option value="X">X Оба</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Учёт по ТМЗ · ММ01</span>
+    <span id="mm01-saved"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- MM02 ИЗМЕНЕНИЕ -->
+<div id="screen-mm02" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Основные данные › <b>ММ02</b></div>
+    <div class="page-title-text">ММ02 — Изменение материала</div>
+  </div>
+  <div class="select-body">
+    <div class="select-card fade-up">
+      <div class="select-card-head">
+        <div class="select-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+        </div>
+        <div>
+          <div class="select-card-title">Изменение материала</div>
+          <div class="select-card-sub">Укажите номер материала для редактирования</div>
+        </div>
+      </div>
+      <div class="form-grp"><label>Материал (номер) *</label><input type="text" id="mm02-mat" placeholder="Введите номер материала"></div>
+      <div class="form-grp"><label>Завод</label><input type="text" value="F000" readonly></div>
+      <div class="form-err" id="mm02-err">Пожалуйста, укажите номер материала.</div>
+      <button class="btn-exec" onclick="openMM02()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Выполнить
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MM03 ПРОСМОТР -->
+<div id="screen-mm03" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Основные данные › <b>ММ03</b></div>
+    <div class="page-title-text">ММ03 — Просмотр материала</div>
+  </div>
+  <div class="select-body">
+    <div class="select-card fade-up">
+      <div class="select-card-head">
+        <div class="select-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div>
+          <div class="select-card-title">Просмотр материала</div>
+          <div class="select-card-sub">Укажите номер материала для просмотра</div>
+        </div>
+      </div>
+      <div class="form-grp"><label>Материал (номер) *</label><input type="text" id="mm03-mat" placeholder="Введите номер материала"></div>
+      <div class="form-grp"><label>Завод</label><input type="text" value="F000" readonly></div>
+      <div class="form-err" id="mm03-err">Пожалуйста, укажите номер материала.</div>
+      <button class="btn-exec" onclick="openMM03()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Выполнить
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- УЧЕТ ЗАПАСОВ SCREEN -->
+<div id="screen-uchet" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › <b>Учет запасов</b></div>
+    <div class="page-title-text">Учет запасов</div>
+    <div class="page-subtitle">Операции с запасами, документы, резервирование</div>
+  </div>
+  <div class="sec-content fade-up">
+
+    <!-- Ведение МОЛ -->
+    <div class="tx-group">
+      <div class="tx-list">
+        <div class="tx-row" onclick="nav('zmm0013')">
+          <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+          <span class="tx-code">ZMM0013</span>
+          <span class="tx-name">Ведение МОЛ</span>
+          <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Работа с электронными документами -->
+    <div class="tx-group-title" style="padding:10px 0 6px;border-bottom:1px solid var(--border);margin-bottom:0;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+      Работа с электронными документами
+    </div>
+    <div class="tx-list" style="margin-bottom:16px;">
+      <div class="tx-row" onclick="navGeneric('ZCA002','Уведомления о подписании')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <span class="tx-code">ZCA002</span>
+        <span class="tx-name">Уведомления о подписании</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM282','Создание проекта документов ТМЦ')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <span class="tx-code">ZMM282</span>
+        <span class="tx-name">Создание проекта документов ТМЦ</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZAM0016','Панель управления документами на подпись')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code">ZAM0016</span>
+        <span class="tx-name">Панель управления документами на подпись</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM281','Акт приёма-передачи ТМЦ')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg></div>
+        <span class="tx-code">ZMM281</span>
+        <span class="tx-name">Акт приёма-передачи ТМЦ</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <!-- Операции с запасами -->
+    <div class="tx-group-title" style="padding:10px 0 6px;border-bottom:1px solid var(--border);margin-bottom:0;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center;gap:8px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      Операции с запасами
+    </div>
+    <div class="tx-list">
+      <div class="tx-row" onclick="nav('migo')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+        <span class="tx-code">MIGO</span>
+        <span class="tx-name">Движение материала</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM0081','Массовое перемещение материалов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+        <span class="tx-code">ZMM0081</span>
+        <span class="tx-name">Массовое перемещение материалов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM0086','Массовое списание ТМЗ')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></div>
+        <span class="tx-code">ZMM0086</span>
+        <span class="tx-name">Массовое списание ТМЗ</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM0087','Массовое оприходование ТМЗ')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+        <span class="tx-code">ZMM0087</span>
+        <span class="tx-name">Массовое оприходование ТМЗ</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="nav('zmm0068')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <span class="tx-code">ZMM0068</span>
+        <span class="tx-name">Приходная накладная</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM0069','Авизо')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <span class="tx-code">ZMM0069</span>
+        <span class="tx-name">Авизо</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="nav('zmm0066')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M3 6h18"/></svg></div>
+        <span class="tx-code">ZMM0066</span>
+        <span class="tx-name">Накладная на списание материалов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM0066b','Отчет Форма №434 — Накладная на перемещение (отпуск запасов)')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code">ZMM0066</span>
+        <span class="tx-name">Отчет Форма №434 — Накладная на перемещение (отпуск запасов)</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="nav('zmm0093')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+        <span class="tx-code">ZMM0093</span>
+        <span class="tx-name">Журнал внутренних перемещений ТМЗ</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM0094','Вещевой аттестат')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></div>
+        <span class="tx-code">ZMM0094</span>
+        <span class="tx-name">Вещевой аттестат</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('MB21','Создание резервирования')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <span class="tx-code">MB21</span>
+        <span class="tx-name">Создание резервирования</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('MB22','Изменение резервирования')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div>
+        <span class="tx-code">MB22</span>
+        <span class="tx-name">Изменение резервирования</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('MB23','Просмотр резервирования')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <span class="tx-code">MB23</span>
+        <span class="tx-name">Просмотр резервирования</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('MB02','Изменить документ материала')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div>
+        <span class="tx-code">MB02</span>
+        <span class="tx-name">Изменить документ материала</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="navGeneric('ZMM0089','Журнал путевых листов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+        <span class="tx-code">ZMM0089</span>
+        <span class="tx-name">Журнал путевых листов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MIGO SCREEN -->
+<div id="screen-migo" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Учет запасов › <b>MIGO</b></div>
+    <div class="page-title-text">MIGO — Движение материала</div>
+    <div class="page-subtitle">Оприходование, списание, перемещение ТМЗ</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="migoPost()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Провести
+    </button>
+    <button class="btn-action btn-secondary" onclick="migoSave()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Сохранить
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="migoAddRow()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить позицию
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+  </div>
+  <div class="info-strip">
+    <div class="info-item">
+      <span class="info-label">Статус:</span>
+      <span id="migo-status" class="status-badge status-new"><span class="dot"></span><span id="migo-status-txt">Новый</span></span>
+    </div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">Документ:</span><span class="info-value" id="migo-docnum">—</span></div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">ГУ:</span><span class="info-value">F000</span></div>
+  </div>
+
+  <!-- Header form -->
+  <div style="background:white;border-bottom:1px solid var(--border);padding:14px 28px;">
+    <div class="form-grid" style="max-width:1100px;">
+      <div class="form-group">
+        <label>Вид движения *</label>
+        <select id="migo-mvtype" style="height:38px;border:1.5px solid var(--border);border-radius:8px;padding:0 10px;font-size:13px;font-family:inherit;outline:none;" onchange="migoMVChange()">
+          <option value="">— выберите вид движения —</option>
+            <option value="1">1. 101 — ПМ к заказу на поставку → склад</option>
+            <option value="2">2. 102 — Сторно ПМ к заказу на поставку → склад</option>
+            <option value="3">3. 122 — Возврат материала поставщику</option>
+            <option value="4">4. 123 — Сторно возврата материала поставщику</option>
+            <option value="5">5. 241 — Перевод ТМЗ в ОС (Реклассификация по назначению)</option>
+            <option value="6">6. 242 — Сторно Перевод ТМЗ в ОС (Реклассификация по назначению)</option>
+            <option value="7">7. 243 — Перевод ОС в запасы (Кап.ремонт)</option>
+            <option value="8">8. 244 — Сторно перевода ОС в запасы (Кап.ремонт)</option>
+            <option value="9">9. 501 — ПМ на забалансовый счет → СвобИспользЗапас</option>
+            <option value="10">10. 502 — Сторно ПМ на забалансовый счет → СвобИспольз</option>
+            <option value="11">11. 551 — ОМ с забалансового счета ← СвобИспользЗапас</option>
+            <option value="12">12. 552 — Сторно ОМ с забалансового счета ← СвобИспользЗапас</option>
+            <option value="13">13. 561 — ПМ в результате НачальнУчетаЗап → СвобИспользЗапас</option>
+            <option value="14">14. 562 — Сторно ПМ в результате НачальнУчетаЗап → СвобИспользЗапас</option>
+            <option value="15">15. 901 — Безвозмездная передача</option>
+            <option value="16">16. 902 — Сторно безвозмездной передачи ← склад</option>
+            <option value="17">17. 903 — Списание ошибочно оприходованных запасов</option>
+            <option value="18">18. 904 — Сторно списания ошибочно оприходованных запасов</option>
+            <option value="19">19. 905 — Списание израсходованных материалов</option>
+            <option value="20">20. 906 — Сторно списания израсходованных материалов ← склад</option>
+            <option value="21">21. 907 — Списание павшего молодняка ← склад</option>
+            <option value="22">22. 908 — Сторно списания павшего молодняка ← склад</option>
+            <option value="23">23. 909 — Списание убыли материалов в пределах норм, порча</option>
+            <option value="24">24. 910 — Сторно списания убыли материалов в пределах норм, порча</option>
+            <option value="25">25. 911 — Выдача в переработку ← склад</option>
+            <option value="26">26. 912 — Сторно выдачи в переработку ← склад</option>
+            <option value="27">27. 913 — Передача стройм поставщику</option>
+            <option value="28">28. 914 — Сторно передачи стройм поставщику</option>
+            <option value="29">29. 915 — Отпуск материала на технический счет</option>
+            <option value="30">30. 916 — Сторно ОМ на технический счет</option>
+            <option value="31">31. 917 — Списание материалов для перевода в ОС</option>
+            <option value="32">32. 918 — Сторно списания перевода материала → ОС</option>
+            <option value="33">33. 919 — ВМ ч/з аукцион|утиль</option>
+            <option value="34">34. 920 — Сторно ВМ ч/з аукцион</option>
+            <option value="35">35. 921 — Спис/возвр имущества обращенное в собственность государства</option>
+            <option value="36">36. 922 — Сторно списание/возврата имущ. обращ в собст Гос. ← склад</option>
+            <option value="37">37. 923 — Безвозмездная передача конфискованного имущества 7461</option>
+            <option value="38">38. 924 — Сторно безвозмездной передачи 7461 ← склад</option>
+            <option value="39">39. 951 — ПМ невозвращенного спецоборудования</option>
+            <option value="40">40. 952 — Сторно ПМ невозвращенного оборудования → Склад</option>
+            <option value="41">41. 953 — ПМ привеса приплода молодняка → Склад</option>
+            <option value="42">42. 954 — Сторно ПМ без заказа на поставку → Склад</option>
+            <option value="43">43. 955 — ПМ через прочие доходы (Ликвидация, Конфискат)</option>
+            <option value="44">44. 956 — Сторно ПМ через прочие доходы (Ликвидация, Конфискат)</option>
+            <option value="45">45. 957 — ПМ из долгосрочных активов (Изменение счета ГК)</option>
+            <option value="46">46. 958 — Сторно ПМ из долгосрочных активов (Изменение счета ГК)</option>
+            <option value="47">47. 959 — ПМ от другого ГУ → Склад</option>
+            <option value="48">48. 960 — Сторно ПМ от другого ГУ → Склад</option>
+            <option value="49">49. 961 — ПМ по централизованному снабжению → Склад</option>
+            <option value="50">50. 962 — Сторно ПМ по централизованному снабжению → Склад</option>
+            <option value="51">51. 963 — ПМ в виде спонсорской помощи → Склад</option>
+            <option value="52">52. 964 — Сторно ПМ в виде спонсорской помощи → Склад</option>
+            <option value="53">53. 965 — ПМ готовых изделий из производства → Склад</option>
+            <option value="54">54. 966 — Сторно ПМ готовых изделий из производства → Склад</option>
+            <option value="55">55. 967 — ПМ Возврат материалов / Незавершенное производство → Склад</option>
+            <option value="56">56. 968 — Сторно ПМ Возврат материал / Незавершенное производ → Склад</option>
+            <option value="57">57. 969 — Закуп в подотчет</option>
+            <option value="58">58. 970 — Сторно Закуп в подотчет</option>
+            <option value="59">59. 971 — ПМ ч/з БезПолАкт ЦЗ</option>
+            <option value="60">60. 972 — Сторно ПМ ч/з БезПолАкт ЦЗ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Дата документа *</label>
+        <input type="date" id="migo-docdate" value="2026-06-19">
+      </div>
+      <div class="form-group">
+        <label>Дата проводки *</label>
+        <input type="date" id="migo-postdate" value="2026-06-19">
+      </div>
+      <div class="form-group">
+        <label>Текст заголовка</label>
+        <input type="text" id="migo-text" placeholder="Примечание к документу">
+      </div>
+      <div class="form-group">
+        <label>Завод</label>
+        <input type="text" value="F000" readonly>
+      </div>
+      <div class="form-group">
+        <label>Склад</label>
+        <input type="text" id="migo-sklad" placeholder="Код склада">
+      </div>
+    </div>
+    <div id="migo-mv-desc" style="margin-top:8px;padding:8px 12px;background:var(--p-50);border-radius:8px;font-size:12.5px;color:var(--p);display:none;"></div>
+  </div>
+
+  <!-- Positions table -->
+  <div class="table-wrap" style="flex:1;">
+    <table class="data-table" id="migo-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">№</th>
+          <th style="min-width:130px;">Материал</th>
+          <th style="min-width:200px;">Наименование</th>
+          <th style="min-width:80px;">Кол-во *</th>
+          <th style="min-width:60px;">ЕИ</th>
+          <th style="min-width:100px;">Склад</th>
+          <th style="min-width:110px;">Партия</th>
+          <th style="min-width:80px;">МОЛ</th>
+          <th style="min-width:120px;">Стоимость</th>
+          <th style="min-width:80px;">Счет ГК</th>
+          <th style="min-width:160px;">Текст позиции</th>
+          <th style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="migo-tbody">
+        <tr id="migo-empty"><td colspan="12" class="empty-td">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ab5c5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 6px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+          Нет позиций. Нажмите «Добавить позицию» для начала ввода.
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Позиций:</span>
+    <span class="info-value" id="migo-rowcnt">0</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого кол-во:</span>
+    <span class="footer-sum" id="migo-total-qty">0</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого сумма:</span>
+    <span class="footer-sum" id="migo-total-sum">0,00</span>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Учёт по ТМЗ · MIGO</span>
+    <span id="migo-saved-ts"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- ZMM0068 ПРИХОДНАЯ НАКЛАДНАЯ -->
+<div id="screen-zmm0068" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Учет запасов › <b>ZMM0068</b></div>
+    <div class="page-title-text">ZMM0068 — Приходная накладная</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="doSaveGen('zmm0068')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Провести
+    </button>
+    <button class="btn-action btn-secondary" onclick="doSaveGen('zmm0068s')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      Сохранить
+    </button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="prikAddRow()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить строку
+    </button>
+  </div>
+  <div class="info-strip">
+    <div class="info-item"><span class="info-label">Статус:</span>
+      <span id="prik-status" class="status-badge status-new"><span class="dot"></span>Новый</span>
+    </div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">Номер накладной:</span><span class="info-value" id="prik-num">—</span></div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">ГУ:</span><span class="info-value">F000</span></div>
+  </div>
+  <div style="background:white;border-bottom:1px solid var(--border);padding:14px 28px;">
+    <div class="form-grid" style="max-width:1100px;">
+      <div class="form-group"><label>Поставщик (БИН/ИИН) *</label><input type="text" id="prik-vendor" placeholder="Введите БИН/ИИН поставщика"></div>
+      <div class="form-group"><label>Наименование поставщика</label><input type="text" id="prik-vendor-name" placeholder="Наименование организации"></div>
+      <div class="form-group"><label>Дата поступления *</label><input type="date" id="prik-date" value="2026-06-19"></div>
+      <div class="form-group"><label>Номер счета-фактуры</label><input type="text" id="prik-sf" placeholder="Номер входящего документа"></div>
+      <div class="form-group"><label>Склад-получатель *</label><input type="text" id="prik-sklad" placeholder="Код склада"></div>
+      <div class="form-group"><label>МОЛ (ответственный)</label><input type="text" id="prik-mol" placeholder="ФИО МОЛ"></div>
+      <div class="form-group" style="grid-column:span 2;"><label>Основание (договор / заказ)</label><input type="text" id="prik-base" placeholder="Реквизиты договора или заказа на поставку"></div>
+    </div>
+  </div>
+  <div class="table-wrap" style="flex:1;">
+    <table class="data-table" id="prik-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">№</th>
+          <th style="min-width:130px;">Материал</th>
+          <th style="min-width:200px;">Наименование</th>
+          <th style="min-width:70px;">ЕИ</th>
+          <th style="min-width:90px;">Кол-во факт *</th>
+          <th style="min-width:90px;">Цена за ед.</th>
+          <th style="min-width:100px;">Сумма</th>
+          <th style="min-width:80px;">НДС %</th>
+          <th style="min-width:100px;">Сумма НДС</th>
+          <th style="min-width:100px;">Итого с НДС</th>
+          <th style="min-width:160px;">Примечание</th>
+          <th style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="prik-tbody">
+        <tr id="prik-empty"><td colspan="12" class="empty-td">Нет строк. Нажмите «Добавить строку».</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Строк:</span><span class="info-value" id="prik-rowcnt">0</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого без НДС:</span><span class="footer-sum" id="prik-total">0,00</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого с НДС:</span><span class="footer-sum" id="prik-total-nds">0,00</span>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Учёт по ТМЗ · ZMM0068</span>
+    <span id="prik-saved"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- ZMM0066 НАКЛАДНАЯ НА СПИСАНИЕ -->
+<div id="screen-zmm0066" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Учет запасов › <b>ZMM0066</b></div>
+    <div class="page-title-text">ZMM0066 — Накладная на списание материалов</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="doSaveGen('zmm0066')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Провести
+    </button>
+    <button class="btn-action btn-secondary" onclick="doSaveGen('zmm0066s')">Сохранить</button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="spAddRow()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить строку
+    </button>
+  </div>
+  <div class="info-strip">
+    <div class="info-item"><span class="info-label">Статус:</span>
+      <span id="sp-status" class="status-badge status-new"><span class="dot"></span>Новый</span>
+    </div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">Номер накладной:</span><span class="info-value" id="sp-num">—</span></div>
+  </div>
+  <div style="background:white;border-bottom:1px solid var(--border);padding:14px 28px;">
+    <div class="form-grid" style="max-width:1100px;">
+      <div class="form-group"><label>Дата списания *</label><input type="date" id="sp-date" value="2026-06-19"></div>
+      <div class="form-group"><label>Склад *</label><input type="text" id="sp-sklad" placeholder="Код склада"></div>
+      <div class="form-group"><label>МОЛ (ответственный) *</label><input type="text" id="sp-mol" placeholder="ФИО МОЛ"></div>
+      <div class="form-group"><label>Вид движения *</label>
+        <select id="sp-mvtype" style="height:38px;border:1.5px solid var(--border);border-radius:8px;padding:0 10px;font-size:13px;font-family:inherit;outline:none;">
+          <option value="">— выберите —</option>
+          <option value="17">17. 903 — Списание ошибочно оприходованных запасов</option>
+          <option value="19">19. 905 — Списание израсходованных материалов</option>
+          <option value="21">21. 907 — Списание павшего молодняка</option>
+          <option value="23">23. 909 — Списание убыли материалов в пределах норм, порча</option>
+          <option value="31">31. 917 — Списание материалов для перевода в ОС</option>
+          <option value="33">33. 919 — ВМ ч/з аукцион|утиль</option>
+          <option value="35">35. 921 — Спис/возвр имущества обращенное в собственность государства</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Получатель / Назначение</label><input type="text" id="sp-recip" placeholder="Куда, кому, для чего"></div>
+      <div class="form-group" style="grid-column:span 2;"><label>Основание для списания</label><input type="text" id="sp-base" placeholder="Акт, приказ, распоряжение"></div>
+    </div>
+  </div>
+  <div class="table-wrap" style="flex:1;">
+    <table class="data-table" id="sp-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">№</th>
+          <th style="min-width:130px;">Материал</th>
+          <th style="min-width:200px;">Наименование</th>
+          <th style="min-width:70px;">ЕИ</th>
+          <th style="min-width:90px;">Кол-во факт *</th>
+          <th style="min-width:90px;">Учётная цена</th>
+          <th style="min-width:100px;">Сумма</th>
+          <th style="min-width:80px;">Остаток</th>
+          <th style="min-width:160px;">Причина списания</th>
+          <th style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="sp-tbody">
+        <tr id="sp-empty"><td colspan="10" class="empty-td">Нет строк. Нажмите «Добавить строку».</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Строк:</span><span class="info-value" id="sp-rowcnt">0</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого сумма:</span><span class="footer-sum" id="sp-total">0,00</span>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Учёт по ТМЗ · ZMM0066</span>
+    <span id="sp-saved"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- ZMM0093 ЖУРНАЛ ВНУТРЕННИХ ПЕРЕМЕЩЕНИЙ -->
+<div id="screen-zmm0093" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Учет запасов › <b>ZMM0093</b></div>
+    <div class="page-title-text">ZMM0093 — Журнал внутренних перемещений ТМЗ</div>
+  </div>
+  <div style="padding:20px 28px;background:white;border-bottom:1px solid var(--border);">
+    <div class="form-grid" style="max-width:900px;">
+      <div class="form-group"><label>Дата с *</label><input type="date" id="jrn-from" value="2026-01-01"></div>
+      <div class="form-group"><label>Дата по *</label><input type="date" id="jrn-to" value="2026-06-19"></div>
+      <div class="form-group"><label>Склад</label><input type="text" id="jrn-sklad" placeholder="Все склады"></div>
+      <div class="form-group"><label>Материал</label><input type="text" id="jrn-mat" placeholder="Все материалы"></div>
+      <div class="form-group"><label>МОЛ</label><input type="text" id="jrn-mol" placeholder="Все МОЛ"></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;">
+      <button class="btn-action btn-primary" onclick="loadJrnData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Выполнить
+      </button>
+      <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+    </div>
+  </div>
+  <div class="table-wrap" style="flex:1;">
+    <table class="data-table" id="jrn-table">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Дата</th>
+          <th>Документ</th>
+          <th>Вид движения</th>
+          <th>Материал</th>
+          <th>Наименование</th>
+          <th>Кол-во</th>
+          <th>ЕИ</th>
+          <th>Сумма</th>
+          <th>Склад-откуда</th>
+          <th>Склад-куда</th>
+          <th>МОЛ</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody id="jrn-tbody">
+        <tr><td colspan="13" class="empty-td">Задайте параметры и нажмите «Выполнить».</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Записей:</span><span class="info-value" id="jrn-cnt">0</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого:</span><span class="footer-sum" id="jrn-total">0,00</span>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Учёт по ТМЗ · ZMM0093</span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- ОТЧЕТЫ SCREEN -->
+<div id="screen-otchety" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › <b>Отчеты</b></div>
+    <div class="page-title-text">Отчеты по ТМЗ</div>
+    <div class="page-subtitle">Регламентированные формы и специализированные отчёты</div>
+  </div>
+  <div class="sec-content fade-up">
+    <div class="tx-list">
+      <div class="tx-row" onclick="openReport('ZFMBO0010','Форма № 6, Отчет о движении запасов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZFMBO0010</span>
+        <span class="tx-name">Форма № 6, Отчет о движении запасов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0090','Ведомость на списание ГСМ с водителя')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0090</span>
+        <span class="tx-name">Ведомость на списание ГСМ с водителя</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0006','Журнал учета выданных доверенностей')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0006</span>
+        <span class="tx-name">Журнал учета выданных доверенностей</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0007','Форма № 1-Т Товарно-транспортная накладная')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0007</span>
+        <span class="tx-name">Форма № 1-Т Товарно-транспортная накладная</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZFI0051','Форма № 283 Многографная карточка')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZFI0051</span>
+        <span class="tx-name">Форма № 283 Многографная карточка</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0035','Форма № 286 Авансовый Отчет')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0035</span>
+        <span class="tx-name">Форма № 286 Авансовый Отчет</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0071','Акт сверки взаиморасчетов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0071</span>
+        <span class="tx-name">Акт сверки взаиморасчетов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0010','Форма № 296 Книга количественно-суммового учета запасов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0010</span>
+        <span class="tx-name">Форма № 296 Книга количественно-суммового учета запасов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0036','Форма № 296-а Карточка количественно-суммового учета запасов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0036</span>
+        <span class="tx-name">Форма № 296-а Карточка количественно-суммового учета запасов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0048','Форма № 296-б Книга количественно-суммового учета запасов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0048</span>
+        <span class="tx-name">Форма № 296-б Книга количественно-суммового учета запасов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0050','Форма № 300 Накопительная ведомость по приходу продуктов питания')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0050</span>
+        <span class="tx-name">Форма № 300 Накопительная ведомость по приходу продуктов питания</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0040','Форма № 322 Журнал учета запасов, оплаченных в централизованном порядке')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0040</span>
+        <span class="tx-name">Форма № 322 Журнал учета запасов, оплаченных в централизованном порядке</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0037','Форма № 325 Журнал регистрации боя посуды')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0037</span>
+        <span class="tx-name">Форма № 325 Журнал регистрации боя посуды</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0049','Форма № 395 Книга учета животных')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0049</span>
+        <span class="tx-name">Форма № 395 Книга учета животных</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0067','Форма № 397 Ведомость на выдачу кормов и фуража')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0067</span>
+        <span class="tx-name">Форма № 397 Ведомость на выдачу кормов и фуража</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0070','Форма № 399 Накопительная ведомость по расходу продуктов питания')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0070</span>
+        <span class="tx-name">Форма № 399 Накопительная ведомость по расходу продуктов питания</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0042','Форма № 402 Движение спецодежды и др предметов индивидуального пользования')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0042</span>
+        <span class="tx-name">Форма № 402 Движение спецодежды и др предметов индивидуального пользования</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0003','Форма № 410 Ведомость выдачи материалов на нужды ГУ')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0003</span>
+        <span class="tx-name">Форма № 410 Ведомость выдачи материалов на нужды ГУ</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0045','Форма № 412 Ведомость оперативного учета движения спецодежды')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0045</span>
+        <span class="tx-name">Форма № 412 Ведомость оперативного учета движения спецодежды</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0063','Форма № 431 Заборная карта')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0063</span>
+        <span class="tx-name">Форма № 431 Заборная карта</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0002','Форма № 433 Бухгалтерская справка')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0002</span>
+        <span class="tx-name">Форма № 433 Бухгалтерская справка</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0009','Форма № 442 Реестр приемки-сдачи документов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0009</span>
+        <span class="tx-name">Форма № 442 Реестр приемки-сдачи документов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0044','Форма № 443-а Акт на списание с баланса спецодежды и др предметов инд пользования')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0044</span>
+        <span class="tx-name">Форма № 443-а Акт на списание с баланса спецодежды и др предметов инд пользования</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0038','Форма № 448 Приходно-расходная книга по учету бланков строгой отчетности')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0038</span>
+        <span class="tx-name">Форма № 448 Приходно-расходная книга по учету бланков строгой отчетности</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0039','Форма № 449 Приходно-расходная книга учета бланков трудовых книжек')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0039</span>
+        <span class="tx-name">Форма № 449 Приходно-расходная книга учета бланков трудовых книжек</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0043','Форма № М-17 Книга складского учета')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0043</span>
+        <span class="tx-name">Форма № М-17 Книга складского учета</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0062A','Форма № М-44 МОЛ/Склады')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0062A</span>
+        <span class="tx-name">Форма № М-44 МОЛ/Склады</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('ZMM0062B','Форма № М-44 Оборотная ведомость по счетам запасов')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code" style="min-width:90px;">ZMM0062B</span>
+        <span class="tx-name">Форма № М-44 Оборотная ведомость по счетам запасов</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- СТАНДАРТНЫЕ ОТЧЕТЫ -->
+<div id="screen-standart" class="hidden" style="min-height:calc(100vh - 56px);">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › <b>Стандартные отчеты</b></div>
+    <div class="page-title-text">Стандартные отчеты</div>
+  </div>
+  <div class="sec-content fade-up">
+    <div class="tx-list">
+      <div class="tx-row" onclick="openReport('MB52','Наличие запасов по складу')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <span class="tx-code">MB52</span><span class="tx-name">Наличие запасов по складу</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('MB51','Документы материала')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+        <span class="tx-code">MB51</span><span class="tx-name">Документы материала</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('MMBE','Наличие запасов (обзор)')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <span class="tx-code">MMBE</span><span class="tx-name">Наличие запасов (обзор)</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+      <div class="tx-row" onclick="openReport('MB5B','Запасы на дату')">
+        <div class="tx-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#214053" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+        <span class="tx-code">MB5B</span><span class="tx-name">Запасы на дату</span>
+        <svg class="tx-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GENERIC REPORT SCREEN -->
+<div id="screen-report" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Отчеты › <b id="rep-crumb">Отчет</b></div>
+    <div class="page-title-text" id="rep-title">Отчет</div>
+  </div>
+  <div style="padding:20px 28px;background:white;border-bottom:1px solid var(--border);">
+    <div class="form-grid" style="max-width:900px;">
+      <div class="form-group"><label>Дата с *</label><input type="date" id="rep-from" value="2026-01-01"></div>
+      <div class="form-group"><label>Дата по *</label><input type="date" id="rep-to" value="2026-06-19"></div>
+      <div class="form-group"><label>Завод / ГУ</label><input type="text" value="F000" readonly></div>
+      <div class="form-group"><label>Склад</label><input type="text" id="rep-sklad" placeholder="Все склады"></div>
+      <div class="form-group"><label>Материал</label><input type="text" id="rep-mat" placeholder="Все материалы"></div>
+      <div class="form-group"><label>Вид материала</label>
+        <select id="rep-mattype">
+          <option value="">Все виды</option>
+          <option value="1311">1311 Строительный материал</option>
+          <option value="1312">1312 Мат-лДляУчебИНаучЦел</option>
+          <option value="1313">1313 МедикамИПеревязочные</option>
+          <option value="1314">1314 Продукты питания</option>
+          <option value="1315">1315 Топливо, ГСМ</option>
+          <option value="1316">1316 ХозМат-лИКанцПринадл</option>
+          <option value="1317">1317 СпецодеждаПредмИндПол</option>
+          <option value="1318">1318 Запасные части</option>
+          <option value="1319">1319 Прочие материалы</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;">
+      <button class="btn-action btn-primary" onclick="loadReportData()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Выполнить
+      </button>
+      <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+      <button class="btn-action btn-neutral" onclick="showToast('Печать отчёта...','')">Печать</button>
+    </div>
+  </div>
+  <div class="table-wrap" style="flex:1;">
+    <table class="data-table" id="rep-table">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Материал</th>
+          <th>Наименование</th>
+          <th>Вид мат.</th>
+          <th>Склад</th>
+          <th>МОЛ</th>
+          <th>Остаток нач.</th>
+          <th>Приход</th>
+          <th>Расход</th>
+          <th>Остаток кон.</th>
+          <th>ЕИ</th>
+          <th>Сумма</th>
+        </tr>
+      </thead>
+      <tbody id="rep-tbody">
+        <tr><td colspan="12" class="empty-td">Задайте параметры и нажмите «Выполнить».</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Строк:</span><span class="info-value" id="rep-cnt">0</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого приход:</span><span class="footer-sum" id="rep-in">0,00</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого расход:</span><span class="footer-sum" id="rep-out">0,00</span>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Учёт по ТМЗ · Отчет</span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- GENERIC TX SCREEN -->
+<div id="screen-generic" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › <b id="gen-crumb">Транзакция</b></div>
+    <div class="page-title-text" id="gen-title">Транзакция</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="doSaveGen('gen')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Провести
+    </button>
+    <button class="btn-action btn-secondary" onclick="doSaveGen('gens')">Сохранить</button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+    <div class="action-sep"></div>
+    <button class="btn-action btn-neutral" onclick="genAddRow()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить строку
+    </button>
+  </div>
+  <div class="info-strip">
+    <div class="info-item"><span class="info-label">Статус:</span>
+      <span id="gen-status" class="status-badge status-new"><span class="dot"></span>Новый</span>
+    </div>
+    <div class="action-sep"></div>
+    <div class="info-item"><span class="info-label">ГУ:</span><span class="info-value">F000</span></div>
+  </div>
+  <div style="background:white;border-bottom:1px solid var(--border);padding:14px 28px;">
+    <div class="form-grid" style="max-width:900px;">
+      <div class="form-group"><label>Дата документа *</label><input type="date" value="2026-06-19"></div>
+      <div class="form-group"><label>Дата проводки</label><input type="date" value="2026-06-19"></div>
+      <div class="form-group"><label>Склад</label><input type="text" placeholder="Код склада"></div>
+      <div class="form-group"><label>МОЛ</label><input type="text" placeholder="ФИО МОЛ"></div>
+      <div class="form-group" style="grid-column:span 2;"><label>Текст / Примечание</label><input type="text" placeholder="Примечание к документу"></div>
+    </div>
+  </div>
+  <div class="table-wrap" style="flex:1;">
+    <table class="data-table" id="gen-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">№</th>
+          <th style="min-width:130px;">Материал</th>
+          <th style="min-width:200px;">Наименование</th>
+          <th style="min-width:70px;">ЕИ</th>
+          <th style="min-width:100px;">Количество *</th>
+          <th style="min-width:100px;">Цена / Сумма</th>
+          <th style="min-width:100px;">Склад</th>
+          <th style="min-width:160px;">Примечание</th>
+          <th style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="gen-tbody">
+        <tr id="gen-empty"><td colspan="9" class="empty-td">Нет строк. Нажмите «Добавить строку».</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span class="footer-label">Строк:</span><span class="info-value" id="gen-rowcnt">0</span>
+    <div class="action-sep" style="height:20px;"></div>
+    <span class="footer-label">Итого сумма:</span><span class="footer-sum" id="gen-total">0,00</span>
+  </div>
+  <div class="status-bar">
+    <span id="gen-sb">ИАИС «е-Минфин» · Учёт по ТМЗ</span>
+    <span id="gen-saved-ts"></span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- ZMM0013 МОЛ -->
+<div id="screen-zmm0013" class="hidden" style="min-height:calc(100vh - 56px);display:flex;flex-direction:column;">
+  <div class="page-bar">
+    <div class="page-crumb">ИАИС «е-Минфин» › Учёт по ТМЗ › Учет запасов › <b>ZMM0013</b></div>
+    <div class="page-title-text">ZMM0013 — Ведение МОЛ</div>
+    <div class="page-subtitle">Материально-ответственные лица</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn-action btn-primary" onclick="molAdd()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      Добавить МОЛ
+    </button>
+    <button class="btn-action btn-excel" onclick="showToast('Excel-выгрузка сформирована','success')">Excel</button>
+  </div>
+  <div class="table-wrap" style="flex:1;">
+    <table class="data-table" id="mol-table">
+      <thead>
+        <tr>
+          <th style="width:36px;">№</th>
+          <th style="min-width:80px;">Таб. номер</th>
+          <th style="min-width:200px;">ФИО МОЛ</th>
+          <th style="min-width:150px;">Должность</th>
+          <th style="min-width:100px;">Склад</th>
+          <th style="min-width:120px;">Дата назначения</th>
+          <th style="min-width:120px;">Дата увольнения</th>
+          <th style="min-width:80px;">Статус</th>
+          <th style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="mol-tbody">
+        <tr id="mol-empty"><td colspan="9" class="empty-td">Нет данных о МОЛ. Нажмите «Добавить МОЛ».</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="status-bar">
+    <span>ИАИС «е-Минфин» · Учёт по ТМЗ · ZMM0013</span>
+    <span>v2.4.1 · 2026 · АО «ЦЭФ»</span>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toast-text"></span></div>
+<script>
+/* ── NAVIGATION ── */
+const ALL_SCREENS = ['home','osndat','mm01','mm02','mm03','uchet','migo',
+  'zmm0068','zmm0066','zmm0093','otchety','standart','report','generic','zmm0013'];
+let history = ['home'];
+
+function showScreen(name) {
+  ALL_SCREENS.forEach(s => {
+    const el = document.getElementById('screen-' + s);
+    if (el) el.classList.add('hidden');
+  });
+  const el = document.getElementById('screen-' + name);
+  if (el) { el.classList.remove('hidden'); el.classList.add('fade-up'); }
+  const subs = {
+    home:'АРМ по материалам', osndat:'Основные данные',
+    mm01:'ММ01 — Создание материала', mm02:'ММ02 — Изменение материала',
+    mm03:'ММ03 — Просмотр материала', uchet:'Учет запасов',
+    migo:'MIGO — Движение материала', zmm0068:'ZMM0068 — Приходная накладная',
+    zmm0066:'ZMM0066 — Накладная на списание', zmm0093:'ZMM0093 — Журнал перемещений',
+    zmm0013:'ZMM0013 — Ведение МОЛ', otchety:'Отчеты', standart:'Стандартные отчеты',
+    report:'Отчет', generic:'Транзакция'
+  };
+  document.getElementById('header-sub').textContent = subs[name] || '';
+}
+
+function nav(name) { history.push(name); showScreen(name); }
+
+function goBack() {
+  history.pop();
+  const prev = history[history.length - 1] || 'home';
+  if (prev === 'portal') { window.location.href = 'е-Минфин — Портал.html'; return; }
+  showScreen(prev);
+}
+
+/* ── MM ── */
+function openMM02() {
+  const v = document.getElementById('mm02-mat').value.trim();
+  if (!v) { document.getElementById('mm02-err').classList.add('visible'); return; }
+  document.getElementById('mm02-err').classList.remove('visible');
+  showToast('Материал ' + v + ' открыт для изменения', 'success');
+}
+function openMM03() {
+  const v = document.getElementById('mm03-mat').value.trim();
+  if (!v) { document.getElementById('mm03-err').classList.add('visible'); return; }
+  document.getElementById('mm03-err').classList.remove('visible');
+  showToast('Материал ' + v + ' открыт для просмотра', '');
+}
+
+/* ── TABS ── */
+function switchTab(btn, tabId) {
+  const parent = btn.closest('.tabs');
+  parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = btn.closest('div[id]') || document.body;
+  // find tab contents in same screen
+  const screen = btn.closest('[id^="screen-"]');
+  if (screen) screen.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  const tc = document.getElementById(tabId);
+  if (tc) tc.classList.add('active');
+}
+
+/* ── MIGO ── */
+let migoRows = 0;
+const MVDESC = {
+  '1':'1. 101 — ПМ к заказу на поставку → склад',
+  '2':'2. 102 — Сторно ПМ к заказу на поставку → склад',
+  '3':'3. 122 — Возврат материала поставщику',
+  '4':'4. 123 — Сторно возврата материала поставщику',
+  '5':'5. 241 — Перевод ТМЗ в ОС',
+  '6':'6. 242 — Сторно Перевод ТМЗ в ОС',
+  '7':'7. 243 — Перевод ОС в запасы (Кап.ремонт)',
+  '8':'8. 244 — Сторно перевода ОС в запасы',
+  '9':'9. 501 — ПМ на забалансовый счет',
+  '10':'10. 502 — Сторно ПМ на забалансовый счет',
+  '11':'11. 551 — ОМ с забалансового счета',
+  '12':'12. 552 — Сторно ОМ с забалансового счета',
+  '13':'13. 561 — ПМ в результате НачальнУчетаЗап',
+  '14':'14. 562 — Сторно ПМ в результате НачальнУчетаЗап',
+};
+
+function migoMVChange() {
+  const v = document.getElementById('migo-mvtype').value;
+  const desc = document.getElementById('migo-mv-desc');
+  const sel = document.getElementById('migo-mvtype');
+  const txt = sel.options[sel.selectedIndex]?.text || '';
+  if (v) { desc.style.display = 'block'; desc.textContent = 'Выбран вид движения: ' + txt; }
+  else { desc.style.display = 'none'; }
+}
+
+function migoAddRow() {
+  const empty = document.getElementById('migo-empty');
+  if (empty) empty.remove();
+  migoRows++;
+  const r = migoRows;
+  const tr = document.createElement('tr');
+  tr.id = 'migo-row-' + r;
+  tr.innerHTML = `
+    <td class="td-num">${r}</td>
+    <td><input class="cell-input" placeholder="Номер" oninput="migoRecalc()"></td>
+    <td><input class="cell-input" placeholder="Наименование материала"></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.001" placeholder="0" oninput="migoRecalc()"></td>
+    <td><select class="cell-input cell-select"><option>шт</option><option>кг</option><option>л</option><option>м</option><option>м²</option><option>м³</option><option>компл</option><option>уп</option></select></td>
+    <td><input class="cell-input" placeholder="Склад"></td>
+    <td><input class="cell-input" placeholder="Партия"></td>
+    <td><input class="cell-input" placeholder="МОЛ"></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.01" placeholder="0,00" oninput="migoRecalc()"></td>
+    <td><input class="cell-input" placeholder="Счет"></td>
+    <td><input class="cell-input" placeholder="Текст позиции"></td>
+    <td><button class="btn-del-row" onclick="migoDelRow(${r})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></td>
+  `;
+  document.getElementById('migo-tbody').appendChild(tr);
+  migoRecalc();
+}
+function migoDelRow(r) {
+  const row = document.getElementById('migo-row-' + r);
+  if (row) row.remove();
+  migoRecalc();
+  if (document.querySelectorAll('#migo-tbody tr').length === 0) {
+    const empty = document.createElement('tr');
+    empty.id = 'migo-empty';
+    empty.innerHTML = '<td colspan="12" class="empty-td">Нет позиций. Нажмите «Добавить позицию».</td>';
+    document.getElementById('migo-tbody').appendChild(empty);
+  }
+}
+function migoRecalc() {
+  let qty = 0, sum = 0;
+  document.querySelectorAll('#migo-tbody tr[id^="migo-row-"]').forEach(tr => {
+    const inputs = tr.querySelectorAll('input[type="number"]');
+    qty += parseFloat(inputs[0]?.value) || 0;
+    sum += parseFloat(inputs[1]?.value) || 0;
+  });
+  const cnt = document.querySelectorAll('#migo-tbody tr[id^="migo-row-"]').length;
+  document.getElementById('migo-rowcnt').textContent = cnt;
+  document.getElementById('migo-total-qty').textContent = qty.toLocaleString('ru-RU', {minimumFractionDigits:3,maximumFractionDigits:3});
+  document.getElementById('migo-total-sum').textContent = sum.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function migoPost() {
+  const mv = document.getElementById('migo-mvtype').value;
+  if (!mv) { showToast('Выберите вид движения!', 'warning'); return; }
+  const cnt = document.querySelectorAll('#migo-tbody tr[id^="migo-row-"]').length;
+  if (cnt === 0) { showToast('Добавьте хотя бы одну позицию!', 'warning'); return; }
+  const docnum = 'МД-' + Date.now().toString().slice(-8);
+  document.getElementById('migo-docnum').textContent = docnum;
+  const badge = document.getElementById('migo-status');
+  badge.className = 'status-badge status-posted';
+  document.getElementById('migo-status-txt').textContent = 'Проведено';
+  document.getElementById('migo-saved-ts').textContent = 'Проведено: ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  document.querySelectorAll('#migo-tbody input').forEach(i => i.readOnly = true);
+  showToast('Документ проведён: ' + docnum, 'success');
+}
+function migoSave() {
+  const badge = document.getElementById('migo-status');
+  badge.className = 'status-badge status-saved';
+  document.getElementById('migo-status-txt').textContent = 'Сохранено';
+  document.getElementById('migo-saved-ts').textContent = 'Сохранено: ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  showToast('Документ сохранён', 'success');
+}
+
+/* ── ПРИХОДНАЯ НАКЛАДНАЯ ── */
+let prikRows = 0;
+function prikAddRow() {
+  const empty = document.getElementById('prik-empty');
+  if (empty) empty.remove();
+  prikRows++;
+  const r = prikRows;
+  const tr = document.createElement('tr');
+  tr.id = 'prik-row-' + r;
+  tr.innerHTML = `
+    <td class="td-num">${r}</td>
+    <td><input class="cell-input" placeholder="Номер"></td>
+    <td><input class="cell-input" placeholder="Наименование"></td>
+    <td><select class="cell-input cell-select"><option>шт</option><option>кг</option><option>л</option><option>м</option><option>м²</option><option>м³</option><option>компл</option><option>уп</option></select></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.001" placeholder="0" oninput="prikRecalc()"></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.01" placeholder="0,00" oninput="prikRecalc()"></td>
+    <td class="td-sum" id="pr-sum-${r}">0,00</td>
+    <td><input class="cell-input num" type="number" min="0" max="100" step="0.01" placeholder="12" value="12" oninput="prikRecalc()"></td>
+    <td class="td-sum" id="pr-nds-${r}">0,00</td>
+    <td class="td-sum" id="pr-total-${r}">0,00</td>
+    <td><input class="cell-input" placeholder="Примечание"></td>
+    <td><button class="btn-del-row" onclick="prikDelRow(${r})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></td>
+  `;
+  tr.querySelectorAll('input[type="number"]').forEach(i => i.addEventListener('input', prikRecalc));
+  document.getElementById('prik-tbody').appendChild(tr);
+  prikRecalc();
+}
+function prikDelRow(r) {
+  const row = document.getElementById('prik-row-' + r);
+  if (row) row.remove(); prikRecalc();
+  if (!document.querySelector('#prik-tbody tr[id^="prik-row-"]')) {
+    const e = document.createElement('tr'); e.id='prik-empty';
+    e.innerHTML='<td colspan="12" class="empty-td">Нет строк. Нажмите «Добавить строку».</td>';
+    document.getElementById('prik-tbody').appendChild(e);
+  }
+}
+function prikRecalc() {
+  let total=0, totalNds=0;
+  document.querySelectorAll('#prik-tbody tr[id^="prik-row-"]').forEach(tr => {
+    const ins = tr.querySelectorAll('input[type="number"]');
+    const qty = parseFloat(ins[0]?.value)||0;
+    const price = parseFloat(ins[1]?.value)||0;
+    const ndsRate = parseFloat(ins[2]?.value)||0;
+    const sum = qty*price;
+    const nds = sum*ndsRate/100;
+    const tot = sum+nds;
+    const rId = tr.id.replace('prik-row-','');
+    const s=document.getElementById('pr-sum-'+rId); if(s) s.textContent=fmt(sum);
+    const n=document.getElementById('pr-nds-'+rId); if(n) n.textContent=fmt(nds);
+    const t=document.getElementById('pr-total-'+rId); if(t) t.textContent=fmt(tot);
+    total+=sum; totalNds+=tot;
+  });
+  const cnt = document.querySelectorAll('#prik-tbody tr[id^="prik-row-"]').length;
+  document.getElementById('prik-rowcnt').textContent=cnt;
+  document.getElementById('prik-total').textContent=fmt(total);
+  document.getElementById('prik-total-nds').textContent=fmt(totalNds);
+}
+
+/* ── СПИСАНИЕ ── */
+let spRows = 0;
+function spAddRow() {
+  const empty = document.getElementById('sp-empty');
+  if (empty) empty.remove();
+  spRows++;
+  const r = spRows;
+  const tr = document.createElement('tr');
+  tr.id = 'sp-row-' + r;
+  tr.innerHTML = `
+    <td class="td-num">${r}</td>
+    <td><input class="cell-input" placeholder="Номер"></td>
+    <td><input class="cell-input" placeholder="Наименование"></td>
+    <td><select class="cell-input cell-select"><option>шт</option><option>кг</option><option>л</option><option>м</option><option>м²</option><option>м³</option><option>компл</option><option>уп</option></select></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.001" placeholder="0" oninput="spRecalc()"></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.01" placeholder="0,00" oninput="spRecalc()"></td>
+    <td class="td-sum" id="sp-sum-${r}">0,00</td>
+    <td><input class="cell-input num" type="number" min="0" step="0.001" placeholder="0"></td>
+    <td><input class="cell-input" placeholder="Причина"></td>
+    <td><button class="btn-del-row" onclick="spDelRow(${r})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></td>
+  `;
+  document.getElementById('sp-tbody').appendChild(tr);
+  spRecalc();
+}
+function spDelRow(r) {
+  const row = document.getElementById('sp-row-' + r);
+  if (row) row.remove(); spRecalc();
+  if (!document.querySelector('#sp-tbody tr[id^="sp-row-"]')) {
+    const e = document.createElement('tr'); e.id='sp-empty';
+    e.innerHTML='<td colspan="10" class="empty-td">Нет строк. Нажмите «Добавить строку».</td>';
+    document.getElementById('sp-tbody').appendChild(e);
+  }
+}
+function spRecalc() {
+  let total=0;
+  document.querySelectorAll('#sp-tbody tr[id^="sp-row-"]').forEach(tr => {
+    const ins = tr.querySelectorAll('input[type="number"]');
+    const qty = parseFloat(ins[0]?.value)||0;
+    const price = parseFloat(ins[1]?.value)||0;
+    const sum = qty*price;
+    const rId = tr.id.replace('sp-row-','');
+    const s=document.getElementById('sp-sum-'+rId); if(s) s.textContent=fmt(sum);
+    total+=sum;
+  });
+  document.getElementById('sp-rowcnt').textContent=document.querySelectorAll('#sp-tbody tr[id^="sp-row-"]').length;
+  document.getElementById('sp-total').textContent=fmt(total);
+}
+
+/* ── GENERIC TABLE ── */
+let genRows = 0;
+function genAddRow() {
+  const empty = document.getElementById('gen-empty');
+  if (empty) empty.remove();
+  genRows++;
+  const r = genRows;
+  const tr = document.createElement('tr');
+  tr.id = 'gen-row-' + r;
+  tr.innerHTML = `
+    <td class="td-num">${r}</td>
+    <td><input class="cell-input" placeholder="Номер"></td>
+    <td><input class="cell-input" placeholder="Наименование"></td>
+    <td><select class="cell-input cell-select"><option>шт</option><option>кг</option><option>л</option><option>м</option><option>м²</option><option>м³</option><option>компл</option><option>уп</option></select></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.001" placeholder="0" oninput="genRecalc()"></td>
+    <td><input class="cell-input num" type="number" min="0" step="0.01" placeholder="0,00" oninput="genRecalc()"></td>
+    <td><input class="cell-input" placeholder="Склад"></td>
+    <td><input class="cell-input" placeholder="Примечание"></td>
+    <td><button class="btn-del-row" onclick="genDelRow(${r})"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></td>
+  `;
+  document.getElementById('gen-tbody').appendChild(tr);
+  genRecalc();
+}
+function genDelRow(r) {
+  const row = document.getElementById('gen-row-' + r);
+  if (row) row.remove(); genRecalc();
+  if (!document.querySelector('#gen-tbody tr[id^="gen-row-"]')) {
+    const e = document.createElement('tr'); e.id='gen-empty';
+    e.innerHTML='<td colspan="9" class="empty-td">Нет строк. Нажмите «Добавить строку».</td>';
+    document.getElementById('gen-tbody').appendChild(e);
+  }
+}
+function genRecalc() {
+  let total=0;
+  document.querySelectorAll('#gen-tbody tr[id^="gen-row-"]').forEach(tr => {
+    const ins = tr.querySelectorAll('input[type="number"]');
+    total += (parseFloat(ins[0]?.value)||0)*(parseFloat(ins[1]?.value)||0);
+  });
+  document.getElementById('gen-rowcnt').textContent=document.querySelectorAll('#gen-tbody tr[id^="gen-row-"]').length;
+  document.getElementById('gen-total').textContent=fmt(total);
+}
+
+/* ── МОЛ ── */
+let molRows = 0;
+function molAdd() {
+  const empty = document.getElementById('mol-empty');
+  if (empty) empty.remove();
+  molRows++;
+  const r = molRows;
+  const tr = document.createElement('tr');
+  tr.id = 'mol-row-' + r;
+  tr.innerHTML = `
+    <td class="td-num">${r}</td>
+    <td><input class="cell-input" placeholder="Таб. №"></td>
+    <td><input class="cell-input" placeholder="Фамилия Имя Отчество"></td>
+    <td><input class="cell-input" placeholder="Должность"></td>
+    <td><input class="cell-input" placeholder="Склад"></td>
+    <td><input class="cell-input" type="date"></td>
+    <td><input class="cell-input" type="date"></td>
+    <td><select class="cell-input cell-select"><option value="active">Активен</option><option value="inactive">Неактивен</option></select></td>
+    <td><button class="btn-del-row" onclick="this.closest('tr').remove()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></td>
+  `;
+  document.getElementById('mol-tbody').appendChild(tr);
+}
+
+/* ── REPORTS ── */
+function openReport(code, name) {
+  document.getElementById('rep-crumb').textContent = code;
+  document.getElementById('rep-title').textContent = code + ' — ' + name;
+  history.push('report');
+  showScreen('report');
+}
+
+function loadReportData() {
+  const from = document.getElementById('rep-from').value;
+  const to = document.getElementById('rep-to').value;
+  if (!from || !to) { showToast('Укажите период', 'warning'); return; }
+  const tbody = document.getElementById('rep-tbody');
+  const demo = [
+    ['1','1315001','Дизельное топливо','1315','СКЛАД-01','Иванов И.И.','500','120','80','540','л','810 000,00'],
+    ['2','1316002','Бумага А4 (уп)','1316','СКЛАД-02','Петров П.П.','30','20','15','35','уп','17 500,00'],
+    ['3','1317003','Спецодежда (компл)','1317','СКЛАД-01','Сидоров С.С.','10','5','3','12','компл','36 000,00'],
+    ['4','1311001','Цемент М400 (мешок)','1311','СКЛАД-03','Козлов К.К.','200','50','80','170','мешок','42 500,00'],
+  ];
+  tbody.innerHTML = demo.map(row => `<tr>${row.map((c,i)=>
+    i>=6&&i<=11?`<td class="num-cell">${c}</td>`:`<td>${c}</td>`
+  ).join('')}</tr>`).join('');
+  document.getElementById('rep-cnt').textContent = demo.length;
+  document.getElementById('rep-in').textContent = '195 000,00';
+  document.getElementById('rep-out').textContent = '178 000,00';
+  showToast('Отчёт сформирован', 'success');
+}
+
+/* ── JOURNAL ── */
+function loadJrnData() {
+  const tbody = document.getElementById('jrn-tbody');
+  const demo = [
+    ['1','19.06.2026','МД-00234567','19. 905 — Списание','1315001','Дизельное топливо','80','л','56 000,00','СКЛАД-01','—','Иванов И.И.','Проведено'],
+    ['2','15.06.2026','МД-00234431','1. 101 — ПМ к заказу','1316002','Бумага А4','20','уп','10 000,00','—','СКЛАД-02','Петров П.П.','Проведено'],
+    ['3','10.06.2026','МД-00234200','11. 551 — ОМ с забал.','1317003','Спецодежда','5','компл','15 000,00','СКЛАД-01','СКЛАД-02','Сидоров С.С.','Проведено'],
+  ];
+  tbody.innerHTML = demo.map((row,i) => `<tr>${row.map((c,j)=>{
+    if(j===12) return `<td><span class="tag tag-in">${c}</span></td>`;
+    if(j===3&&c.includes('905')) return `<td><span class="tag tag-out">${c}</span></td>`;
+    if(j===3&&c.includes('101')) return `<td><span class="tag tag-in">${c}</span></td>`;
+    if(j===3) return `<td><span class="tag tag-mv">${c}</span></td>`;
+    return `<td>${c}</td>`;
+  }).join('')}</tr>`).join('');
+  document.getElementById('jrn-cnt').textContent = demo.length;
+  document.getElementById('jrn-total').textContent = '81 000,00';
+  showToast('Журнал сформирован', 'success');
+}
+
+/* ── GENERIC TX NAV ── */
+function navGeneric(code, name) {
+  document.getElementById('gen-crumb').textContent = code;
+  document.getElementById('gen-title').textContent = code + ' — ' + name;
+  document.getElementById('gen-sb').textContent = 'ИАИС «е-Минфин» · Учёт по ТМЗ · ' + code;
+  genRows = 0;
+  document.getElementById('gen-tbody').innerHTML = '<tr id="gen-empty"><td colspan="9" class="empty-td">Нет строк. Нажмите «Добавить строку».</td></tr>';
+  document.getElementById('gen-rowcnt').textContent = '0';
+  document.getElementById('gen-total').textContent = '0,00';
+  document.getElementById('gen-status').className = 'status-badge status-new';
+  document.getElementById('gen-saved-ts').textContent = '';
+  history.push('generic');
+  showScreen('generic');
+}
+
+/* ── SAVE GENERIC ── */
+function doSaveGen(key) {
+  const isPost = !key.endsWith('s');
+  const docnum = 'ДОК-' + Date.now().toString().slice(-7);
+  if (key.startsWith('mm01')) {
+    document.getElementById('mm01-saved').textContent = 'Сохранено: ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    showToast('Материал создан: ' + docnum, 'success');
+  } else if (key.startsWith('zmm0068')) {
+    if (isPost) {
+      document.getElementById('prik-num').textContent = docnum;
+      document.getElementById('prik-status').className = 'status-badge status-posted';
+      document.getElementById('prik-status').innerHTML = '<span class="dot"></span>Проведено';
+      showToast('Накладная проведена: ' + docnum, 'success');
+    } else {
+      document.getElementById('prik-saved').textContent = 'Сохранено: ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      showToast('Накладная сохранена', 'success');
+    }
+  } else if (key.startsWith('zmm0066')) {
+    if (isPost) {
+      document.getElementById('sp-num').textContent = docnum;
+      document.getElementById('sp-status').className = 'status-badge status-posted';
+      document.getElementById('sp-status').innerHTML = '<span class="dot"></span>Проведено';
+      showToast('Накладная на списание проведена: ' + docnum, 'success');
+    } else {
+      document.getElementById('sp-saved').textContent = 'Сохранено: ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      showToast('Сохранено', 'success');
+    }
+  } else if (key.startsWith('gen')) {
+    if (isPost) {
+      document.getElementById('gen-status').className = 'status-badge status-posted';
+      document.getElementById('gen-status').innerHTML = '<span class="dot"></span>Проведено';
+      document.getElementById('gen-saved-ts').textContent = 'Проведено: ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      showToast('Документ проведён: ' + docnum, 'success');
+    } else {
+      document.getElementById('gen-status').className = 'status-badge status-saved';
+      document.getElementById('gen-status').innerHTML = '<span class="dot"></span>Сохранено';
+      document.getElementById('gen-saved-ts').textContent = 'Сохранено: ' + new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+      showToast('Документ сохранён', 'success');
+    }
+  }
+}
+
+/* ── UTILS ── */
+function fmt(n) { return n.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+let toastTimer = null;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.className = 'toast show' + (type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
