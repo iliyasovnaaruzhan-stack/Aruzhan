@@ -62,7 +62,7 @@
   /* ===== nav ===== */
   .nav{
     display:flex; align-items:center; justify-content:space-between;
-    padding: 22px 34px;
+    padding: 16px 32px;
     border-bottom: 1px solid var(--line);
     flex-shrink:0;
   }
@@ -95,39 +95,36 @@
   .back-btn svg{ display:block; }
 
   /* ===== OVERVIEW (screen 1) ===== */
-  #overview{ padding:0; }
-  .ov-wrap{
-    width:100%; height:100%; overflow:auto; position:relative;
-    background:#fdfdfc; color:#1a1a1a;
-    border-radius: var(--radius);
-    border:1px solid rgba(0,0,0,.06);
-    padding: 3.6vh 3.6vw 9vh;
-  }
-  .ov-top{ display:flex; gap:4vw; align-items:flex-start; padding-bottom:2.4vh; border-bottom:1px solid #e4e2dd; margin-bottom:3vh; }
-  .ov-logo{ font-family: Georgia, 'Times New Roman', serif; font-weight:700; font-size: clamp(28px,3vw,44px); flex-shrink:0; color:#111; white-space:nowrap; }
-  .ov-desc{ font-size: clamp(12.5px,1vw,14.5px); line-height:1.65; color:#232323; max-width:900px; }
-  .ov-desc p + p{ margin-top:10px; }
+  .ov-cols-wrap{ flex:1; min-height:0; overflow:auto; padding: 0 4.5vw 1vh; }
   .ov-cols{ display:grid; grid-template-columns: 0.85fr 1.15fr 1.15fr 1.15fr; gap:2.2vw; align-items:start; }
   .ov-col-title{
-    font-family:'Manrope',sans-serif; font-weight:800; font-size: clamp(14.5px,1.25vw,19px);
-    color:#bf6a30; padding-bottom:9px; border-bottom:2.5px solid #bf6a30; margin-bottom:1.8vh; display:inline-block;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size: clamp(13px,1.1vw,16px);
+    color:var(--gold); padding-bottom:8px; border-bottom:2px solid var(--gold); margin-bottom:1.6vh; display:inline-block;
+    text-transform:uppercase; letter-spacing:.04em;
   }
-  .ov-col{ display:flex; flex-direction:column; gap:14px; }
-  .ov-kpi-box{ background:#1c3b5a; border:1.5px solid #d8a465; border-radius:22px; min-height:58vh; }
-  .ov-box{ border:1.6px solid #1c3b5a; border-radius:14px; padding:14px 18px; position:relative; background:#fff; }
-  .ov-box .ov-box-title{ color:#bf6a30; font-weight:700; font-size:13.5px; margin-bottom:8px; }
-  .ov-box .ov-box-text{ font-size:12.5px; line-height:1.55; color:#1c1c1c; }
-  .ov-box .lock{ position:absolute; right:14px; top:12px; opacity:.4; font-size:14px; }
-  .ov-arrow-wrap{ position:absolute; left:50%; bottom:2.2vh; transform:translateX(-50%); z-index:2; }
+  .ov-col{ display:flex; flex-direction:column; gap:12px; }
+  .ov-kpi-box{
+    border-radius:18px; min-height:42vh; border:1px solid var(--line);
+    background: linear-gradient(160deg, oklch(0.24 0.05 var(--hue) / .6), oklch(0.16 0.03 var(--hue) / .4));
+  }
+  .ov-box{
+    border:1px solid var(--line); border-radius:14px; padding:13px 17px; position:relative;
+    background: oklch(0.2 0.03 var(--hue) / .45);
+  }
+  .ov-box .ov-box-title{ color:var(--gold); font-weight:700; font-family:'Manrope',sans-serif; font-size:13px; margin-bottom:7px; }
+  .ov-box .ov-box-text{ font-size:12px; line-height:1.5; color:var(--ink-dim); }
+  .ov-box .lock{ position:absolute; right:14px; top:12px; opacity:.5; font-size:13px; }
+  .ov-arrow-row{ flex-shrink:0; display:flex; justify-content:center; padding: 1.6vh 0 0.4vh; }
   .ov-arrow{
-    width:52px; height:52px; border-radius:50%;
-    background:#1c3b5a; border:none; cursor:pointer;
+    width:50px; height:50px; border-radius:50%;
+    background: linear-gradient(150deg, var(--gold), oklch(0.6 0.1 60));
+    border:none; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
-    color:#fff; box-shadow:0 10px 24px rgba(0,0,0,0.22);
+    color:#1a1408; box-shadow:0 10px 24px rgba(0,0,0,0.35);
     animation: ovBounce 2s ease-in-out infinite;
-    transition: background .2s ease;
+    transition: transform .2s ease;
   }
-  .ov-arrow:hover{ background:#bf6a30; }
+  .ov-arrow:hover{ transform: translateY(3px); }
   @keyframes ovBounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(8px); } }
 
   /* ===== HOME (screen 2) ===== */
@@ -143,7 +140,7 @@
     margin-top: 14px; color: var(--ink); max-width: 720px;
   }
   #home .lead{ margin-top:16px; font-size: clamp(13px, 1.05vw, 15.5px); color: var(--ink-dim); max-width:560px; line-height:1.55; }
-  .hero-orb-wrap{ flex:1; height: 20vh; min-height:140px; display:flex; align-items:center; justify-content:center; }
+  .hero-orb-wrap{ flex:1; height: 20vh; min-height:140px; max-height:220px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
 
   .grid{
     flex:1; min-height:0;
@@ -186,48 +183,55 @@
   .card:hover .arrow{ opacity:1; transform: translate(0,0); }
 
   /* ===== DETAIL (screen 3) ===== */
-  #detail .detail-nav{ display:flex; align-items:center; justify-content:space-between; padding: 22px 34px; border-bottom:1px solid var(--line); flex-shrink:0; }
+  #detail .detail-nav{ display:flex; align-items:center; justify-content:space-between; padding: 16px 32px; border-bottom:1px solid var(--line); flex-shrink:0; }
   .subsys-tag{ display:flex; align-items:center; gap:12px; }
   .subsys-tag .badge{ font-family:'Manrope',sans-serif; font-weight:800; font-size:15px; color: var(--accent); border:1px solid oklch(0.5 0.12 var(--hue) / .5); padding:5px 12px; border-radius:999px; }
   .subsys-tag .label{ font-size:13px; color: var(--ink-faint); letter-spacing:.05em; text-transform:uppercase; }
 
-  .detail-body{ flex:1; min-height:0; display:flex; flex-direction:column; padding: 3vh 4.5vw 0; }
+  .detail-body{ flex:1; min-height:0; display:flex; flex-direction:column; padding: 2vh 4.5vw 0; }
   .detail-body-row{ flex:1; min-height:0; display:flex; gap:4vw; }
   .detail-left{ flex:1.15; min-width:0; display:flex; flex-direction:column; }
   .detail-right{ flex:1; position:relative; display:flex; align-items:center; justify-content:center; }
 
   /* ===== team-on-top layout (subsystem with team + blocks) ===== */
   .team-layout{ flex:1; min-height:0; display:flex; flex-direction:column; }
-  .team-strip{ margin-top:1.6vh; display:flex; align-items:flex-start; gap:22px; flex-wrap:wrap; flex-shrink:0; }
-  .team-strip-label{ font-family:'Manrope',sans-serif; font-weight:800; font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); flex-shrink:0; padding-top:11px; }
-  .team-strip-list{ display:flex; gap:12px; flex-wrap:wrap; flex:1; }
-  .team-chip{ border:1px solid var(--line); border-radius:14px; padding:9px 16px; background: oklch(0.2 0.03 var(--hue) / .45); }
-  .team-chip b{ display:block; font-family:'Manrope',sans-serif; font-weight:700; font-size:13.5px; color:var(--ink); }
-  .team-chip span{ display:block; margin-top:2px; font-size:11.5px; color:var(--ink-dim); }
+  .team-strip{ margin-top:1vh; display:flex; align-items:flex-start; gap:20px; flex-wrap:wrap; flex-shrink:0; }
+  .team-strip-label{ font-family:'Manrope',sans-serif; font-weight:800; font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); flex-shrink:0; padding-top:9px; }
+  .team-strip-list{ display:flex; gap:10px; flex-wrap:wrap; flex:1; }
+  .team-chip{ border:1px solid var(--line); border-radius:12px; padding:7px 14px; background: oklch(0.2 0.03 var(--hue) / .45); }
+  .team-chip b{ display:block; font-family:'Manrope',sans-serif; font-weight:700; font-size:13px; color:var(--ink); }
+  .team-chip span{ display:block; margin-top:1px; font-size:11px; color:var(--ink-dim); }
 
-  .team-layout-split{ flex:1; min-height:0; display:flex; gap:3.6vw; margin-top:1.6vh; }
-  .split-left{ flex:1.1; min-width:0; display:flex; flex-direction:column; }
-  .split-right{ flex:1; position:relative; display:flex; align-items:center; justify-content:center; }
+  .team-layout-split{ flex:1; min-height:0; display:flex; gap:3.6vw; margin-top:1vh; }
+  .split-left{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .split-right{ flex:1.25; position:relative; display:flex; align-items:center; justify-content:center; }
 
   /* ===== constellation (moving 3D node network) ===== */
-  .const-scene{ width:100%; max-width:360px; aspect-ratio:1/1; perspective:1000px; margin:auto; }
-  .const-drift{ width:100%; height:100%; transform-style:preserve-3d; animation: constDrift 9s ease-in-out infinite; }
-  @keyframes constDrift{ 0%,100%{ transform: rotateX(8deg) rotateY(-10deg); } 50%{ transform: rotateX(-5deg) rotateY(10deg); } }
+  .const-scene{ width:100%; max-width:540px; aspect-ratio:1/1; perspective:1000px; margin:auto; position:relative; }
+  .const-ring{
+    position:absolute; inset:6%; border-radius:50%;
+    border:1.5px dashed oklch(0.6 0.1 var(--hue) / .35);
+    animation: constRing 14s linear infinite reverse;
+  }
+  .const-ring.r2{ inset:16%; border-style:solid; border-color: oklch(0.6 0.12 var(--hue) / .2); animation-duration:20s; animation-direction:normal; }
+  @keyframes constRing{ from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
+  .const-drift{ width:100%; height:100%; transform-style:preserve-3d; animation: constDrift 5s linear infinite; }
+  @keyframes constDrift{ from{ transform: rotateX(14deg) rotateY(0deg); } to{ transform: rotateX(14deg) rotateY(360deg); } }
   .const-scene svg{ width:100%; height:100%; overflow:visible; }
   .const-line{ stroke: var(--accent); stroke-width:1.4; opacity:.4; }
   .const-glow{ fill: var(--accent); opacity:.18; filter: blur(6px); }
-  .const-node{ fill: var(--gold); filter: drop-shadow(0 0 6px var(--accent)); animation: constFloat 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .const-node{ fill: var(--gold); filter: drop-shadow(0 0 6px var(--accent)); animation: constFloat 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   .const-node.n0{ animation-delay:0s; }
-  .const-node.n1{ animation-delay:.4s; }
-  .const-node.n2{ animation-delay:.9s; }
-  .const-node.n3{ animation-delay:1.3s; }
-  .const-node.n4{ animation-delay:1.8s; }
-  .const-node.n5{ animation-delay:2.2s; }
-  @keyframes constFloat{ 0%,100%{ transform: translateY(-5px); } 50%{ transform: translateY(5px); } }
+  .const-node.n1{ animation-delay:.25s; }
+  .const-node.n2{ animation-delay:.5s; }
+  .const-node.n3{ animation-delay:.75s; }
+  .const-node.n4{ animation-delay:1s; }
+  .const-node.n5{ animation-delay:1.25s; }
+  @keyframes constFloat{ 0%,100%{ transform: translateY(-6px); } 50%{ transform: translateY(6px); } }
 
-  .subsys-title{ font-weight:800; font-size: clamp(22px,2.2vw,34px); color:var(--ink); }
-  .subsys-bar{ width:56px; height:4px; border-radius:2px; background: var(--gold); margin-top:12px; }
-  .subsys-desc{ margin-top:14px; font-size:14px; color: var(--ink-dim); max-width:520px; line-height:1.55; }
+  .subsys-title{ font-weight:800; font-size: clamp(20px,2vw,30px); color:var(--ink); }
+  .subsys-bar{ width:56px; height:4px; border-radius:2px; background: var(--gold); margin-top:8px; }
+  .subsys-desc{ margin-top:8px; font-size:13.5px; color: var(--ink-dim); max-width:560px; line-height:1.45; }
 
   .empty-note{ margin-top:2.2vh; font-size:14px; color: var(--ink-faint); line-height:1.6; max-width:460px; }
   .empty-note b{ color: var(--ink-dim); }
@@ -245,13 +249,13 @@
   .team-card li span{ display:block; margin-top:2px; font-size:12.5px; color: var(--ink-dim); }
 
   /* mini blocks (Сопровождение / Развитие) */
-  .mini-blocks{ display:flex; gap:14px; margin-top:2.6vh; flex-shrink:0; }
+  .mini-blocks{ display:flex; gap:14px; margin-top:1.6vh; flex-shrink:0; }
   .mini-block{
     flex:1; text-align:left;
-    font-family:'Manrope',sans-serif; font-weight:800; font-size:15px;
+    font-family:'Manrope',sans-serif; font-weight:800; font-size:14px;
     background: oklch(0.2 0.03 var(--hue) / .55);
     border:1px solid var(--line); color:var(--ink);
-    padding:16px 20px; border-radius:16px; cursor:pointer;
+    padding:12px 18px; border-radius:14px; cursor:pointer;
     display:flex; align-items:center; justify-content:space-between;
     transition: all .22s ease;
   }
@@ -261,25 +265,24 @@
   .mini-block:not(.open):hover{ border-color: oklch(0.5 0.1 var(--hue)); }
 
   .mini-panel{
-    margin-top:1.4vh; flex:1; min-height:0; overflow:auto;
-    border:1px solid var(--line); border-radius:16px;
+    margin-top:1vh; flex:1; min-height:0; overflow:auto;
+    border:1px solid var(--line); border-radius:14px;
     background: oklch(0.16 0.02 250 / 0.5);
-    padding: 16px 22px;
+    padding: 13px 20px;
     display:none;
   }
   .mini-panel.show{ display:block; animation: panelIn .35s ease; }
   @keyframes panelIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
-  .mini-panel ol{ padding-left:20px; display:flex; flex-direction:column; gap:10px; }
-  .mini-panel li{ font-size:13.5px; line-height:1.5; color:var(--ink); }
-  .mini-panel .sub-list{ margin-top:6px; padding-left:20px; display:flex; flex-direction:column; gap:4px; }
-  .mini-panel .sub-list li{ font-size:12.5px; color:var(--ink-dim); }
+  .mini-panel ol{ padding-left:18px; display:flex; flex-direction:column; gap:5px; }
+  .mini-panel li{ font-size:12.5px; line-height:1.32; color:var(--ink); }
+  .mini-panel .sub-inline{ margin-top:3px; font-size:12px; color:var(--ink-dim); line-height:1.45; }
   .mini-panel .stake-group{ margin-bottom:16px; }
   .mini-panel .stake-group:last-child{ margin-bottom:0; }
   .mini-panel .stake-label{ font-family:'Manrope',sans-serif; font-weight:800; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
   .mini-panel .stake-list{ list-style:none; display:flex; flex-direction:column; gap:6px; }
   .mini-panel .stake-list li{ font-size:13.5px; line-height:1.5; color:var(--ink); padding-left:16px; position:relative; }
   .mini-panel .stake-list li::before{ content:'—'; position:absolute; left:0; color:var(--accent); }
-  .mini-panel .step-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
+  .mini-panel .step-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; }
   .mini-panel .step-dots{ display:flex; gap:6px; }
   .mini-panel .step-dots span{ width:8px; height:8px; border-radius:50%; background:oklch(0.32 0.02 250); }
   .mini-panel .step-dots span.on{ background:var(--accent); }
@@ -291,31 +294,31 @@
   }
   .mini-panel .next-btn:hover{ border-color: var(--accent); }
   .mini-panel .next-btn .hint{ opacity:.55; margin-left:2px; }
-  .mini-panel .modules-title{ font-family:'Manrope',sans-serif; font-weight:800; font-size:12.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
-  .mini-panel .modules-parent{ font-family:'Manrope',sans-serif; font-weight:700; font-size:15px; color:var(--ink); margin-bottom:12px; }
-  .mini-panel .modules-list{ list-style:none; display:flex; flex-direction:column; gap:5px; }
-  .mini-panel .modules-list li{ font-size:13.5px; color:var(--ink-dim); padding-left:16px; position:relative; }
+  .mini-panel .modules-title{ font-family:'Manrope',sans-serif; font-weight:800; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+  .mini-panel .modules-parent{ font-family:'Manrope',sans-serif; font-weight:700; font-size:14px; color:var(--ink); margin-bottom:8px; }
+  .mini-panel .modules-list{ list-style:none; display:grid; grid-template-columns: 1fr 1fr; column-gap:20px; row-gap:4px; }
+  .mini-panel .modules-list li{ font-size:12.5px; line-height:1.32; color:var(--ink-dim); padding-left:16px; position:relative; }
   .mini-panel .modules-list li::before{ content:'—'; position:absolute; left:0; color:var(--accent); }
-  .mini-panel .footnote{ margin-top:12px; font-size:11px; color:var(--ink-faint); line-height:1.5; border-top:1px solid var(--line); padding-top:8px; }
+  .mini-panel .footnote{ margin-top:8px; font-size:10.5px; color:var(--ink-faint); line-height:1.4; border-top:1px solid var(--line); padding-top:6px; }
 
   .value-bar{
     margin: 0 4.5vw; margin-top:auto;
     flex-shrink:0;
-    display:flex; align-items:center; gap:18px;
-    padding: 18px 26px; margin-bottom: 2.8vh;
-    border-radius: 18px;
+    display:flex; align-items:center; gap:16px;
+    padding: 13px 22px; margin-bottom: 1.8vh;
+    border-radius: 16px;
     background: linear-gradient(100deg, oklch(0.22 0.03 var(--hue) / .8), oklch(0.17 0.02 var(--hue) / .6));
     border:1px solid oklch(0.35 0.04 var(--hue) / .5);
   }
   .value-bar .vico{
-    flex-shrink:0; width:38px; height:38px; border-radius:10px; background: var(--accent);
-    display:flex; align-items:center; justify-content:center; color: oklch(0.15 0.03 var(--hue)); font-size:18px; font-weight:800;
+    flex-shrink:0; width:34px; height:34px; border-radius:9px; background: var(--accent);
+    display:flex; align-items:center; justify-content:center; color: oklch(0.15 0.03 var(--hue)); font-size:16px; font-weight:800;
   }
-  .value-bar .vtext{ font-size:13.5px; line-height:1.5; color: var(--ink); }
-  .value-bar .vtext b{ font-family:'Manrope',sans-serif; color: var(--gold); text-transform:uppercase; font-size:11.5px; letter-spacing:.1em; display:block; margin-bottom:4px; }
+  .value-bar .vtext{ font-size:13px; line-height:1.4; color: var(--ink); }
+  .value-bar .vtext b{ font-family:'Manrope',sans-serif; color: var(--gold); text-transform:uppercase; font-size:11px; letter-spacing:.1em; display:block; margin-bottom:3px; }
 
   /* ===== 3D ORB (CSS-only, no external deps) ===== */
-  .orb-scene{ width:100%; max-width:340px; aspect-ratio:1/1; perspective: 900px; margin:auto; }
+  .orb-scene{ width:100%; max-width:340px; max-height:100%; aspect-ratio:1/1; perspective: 900px; margin:auto; }
   .orb-spin{ width:100%; height:100%; position:relative; transform-style:preserve-3d; animation: orbSpin 16s linear infinite; }
   @keyframes orbSpin{ from{ transform: rotateY(0deg) rotateX(10deg); } to{ transform: rotateY(360deg) rotateX(10deg); } }
 
@@ -353,17 +356,15 @@
     .ov-arrow{ animation: none; }
     .const-drift{ animation: none; }
     .const-node{ animation: none; }
+    .const-ring{ animation: none; }
   }
 
   @media (max-width: 980px){
     body{ overflow:auto; }
     .screen{ position:relative; height:auto; min-height:100vh; padding: 3vh 4vw; }
-    #overview{ padding:0; }
-    .ov-wrap{ height:auto; }
-    .ov-top{ flex-direction:column; gap:14px; }
     .ov-cols{ grid-template-columns: 1fr 1fr; }
     .ov-kpi-box{ min-height:160px; }
-    #home .hero{ flex-direction:column; align-items:flex-start; gap:24px; }
+    #home .hero, #overview .hero{ flex-direction:column; align-items:flex-start; gap:24px; }
     .hero-orb-wrap{ width:100%; }
     .grid{ grid-template-columns: 1fr 1fr; grid-template-rows: none; }
     .detail-body-row{ flex-direction:column; }
@@ -384,80 +385,93 @@
 
   <!-- ================= SCREEN 1: OVERVIEW ================= -->
   <section id="overview" class="screen active">
-    <div class="ov-wrap">
-      <div class="ov-top">
-        <div class="ov-logo">ИАИС е-Минфин</div>
-        <div class="ov-desc">
-          <p>ИАИС «е-Минфин» предназначена для комплексной автоматизации бизнес-процессов Министерства финансов РК и её структурных подразделений.</p>
-          <p>Обеспечивает эффективное выполнение государственных функций и предоставление госуслуг населению и бизнесу, в сферах бюджетного планирования, исполнения бюджета, бухгалтерского и бюджетного учёта, финансовой и бюджетной отчётности, внутреннего государственного аудита и финансового контроля.</p>
+    <div class="frame">
+      <nav class="nav">
+        <div class="brand">
+          <div class="mark">е</div>
+          <div class="name">ИАИС «е-Минфин»<small>Информационная аналитическая система</small></div>
+        </div>
+        <div class="nav-right"><span><span class="dot">●</span> Обзор системы</span><span>Министерство финансов РК</span></div>
+      </nav>
+
+      <div class="hero" style="padding-bottom:1.6vh;">
+        <div class="hero-text">
+          <div class="eyebrow">Обзор системы</div>
+          <h1>Комплексная автоматизация Министерства финансов РК</h1>
+          <p class="lead">ИАИС «е-Минфин» предназначена для автоматизации бизнес-процессов Министерства финансов РК и его структурных подразделений — обеспечивает выполнение государственных функций и предоставление госуслуг в сферах бюджетного планирования, исполнения бюджета, бухгалтерского и бюджетного учёта, финансовой и бюджетной отчётности, внутреннего государственного аудита и финансового контроля.</p>
+        </div>
+        <div class="hero-orb-wrap">
+          <div class="orb-scene" id="overviewOrb"></div>
         </div>
       </div>
 
-      <div class="ov-cols">
-        <div class="ov-col">
-          <span class="ov-col-title">Показатели</span>
-          <div class="ov-kpi-box"></div>
-        </div>
+      <div class="ov-cols-wrap">
+        <div class="ov-cols">
+          <div class="ov-col">
+            <span class="ov-col-title">Показатели</span>
+            <div class="ov-kpi-box"></div>
+          </div>
 
-        <div class="ov-col">
-          <span class="ov-col-title">Государственные функции</span>
-          <div class="ov-box">
-            <div class="ov-box-title">Гос. заимствование и кредитование</div>
-            <div class="ov-box-text">Управление процессами бюджетных кредитов, займов, гарантий, ГЧП, ГЦБ, Отчётность</div>
+          <div class="ov-col">
+            <span class="ov-col-title">Государственные функции</span>
+            <div class="ov-box">
+              <div class="ov-box-title">Гос. заимствование и кредитование</div>
+              <div class="ov-box-text">Управление процессами бюджетных кредитов, займов, гарантий, ГЧП, ГЦБ, Отчётность</div>
+            </div>
+            <div class="ov-box">
+              <div class="ov-box-title">Финансовый контроль</div>
+              <div class="ov-box-text">Проведение проверок объектов внутреннего гос. аудита и формирование эл. дел</div>
+            </div>
+            <div class="ov-box">
+              <div class="ov-box-title">Консолидация финансовой и бюджетной отчётности</div>
+              <div class="ov-box-text">Сбор, согласование, обработка и консолидация финансовой и бюджетной отчётности</div>
+            </div>
           </div>
-          <div class="ov-box">
-            <div class="ov-box-title">Финансовый контроль</div>
-            <div class="ov-box-text">Проведение проверок объектов внутреннего гос. аудита и формирование эл. дел</div>
-          </div>
-          <div class="ov-box">
-            <div class="ov-box-title">Консолидация финансовой и бюджетной отчётности</div>
-            <div class="ov-box-text">Сбор, согласование, обработка и консолидация финансовой и бюджетной отчётности</div>
-          </div>
-        </div>
 
-        <div class="ov-col">
-          <span class="ov-col-title">Вспомогательные функции</span>
-          <div class="ov-box">
-            <span class="lock">🔒</span>
-            <div class="ov-box-title">Бухгалтерский учёт</div>
-            <div class="ov-box-text">Централизованное ведение бухгалтерского учёта МФ РК</div>
+          <div class="ov-col">
+            <span class="ov-col-title">Вспомогательные функции</span>
+            <div class="ov-box">
+              <span class="lock">🔒</span>
+              <div class="ov-box-title">Бухгалтерский учёт</div>
+              <div class="ov-box-text">Централизованное ведение бухгалтерского учёта МФ РК</div>
+            </div>
+            <div class="ov-box">
+              <div class="ov-box-title">Кадровый учёт</div>
+              <div class="ov-box-text">Ведение кадрового учёта и расчёта заработной платы</div>
+            </div>
+            <div class="ov-box">
+              <div class="ov-box-title">Юридическое обеспечение</div>
+              <div class="ov-box-text">Ведение учёта судебных и исковых дел</div>
+            </div>
+            <div class="ov-box">
+              <div class="ov-box-title">Web-портал</div>
+              <div class="ov-box-text">Единая точка доступа к подсистемам МФ РК, Единый личный кабинет государственных органов и предпринимателей</div>
+            </div>
           </div>
-          <div class="ov-box">
-            <div class="ov-box-title">Кадровый учёт</div>
-            <div class="ov-box-text">Ведение кадрового учёта и расчёта заработной платы</div>
-          </div>
-          <div class="ov-box">
-            <div class="ov-box-title">Юридическое обеспечение</div>
-            <div class="ov-box-text">Ведение учёта судебных и исковых дел</div>
-          </div>
-          <div class="ov-box">
-            <div class="ov-box-title">Web-портал</div>
-            <div class="ov-box-text">Единая точка доступа к подсистемам МФ РК, Единый личный кабинет государственных органов и предпринимателей</div>
-          </div>
-        </div>
 
-        <div class="ov-col">
-          <span class="ov-col-title">Технологические подсистемы</span>
-          <div class="ov-box">
-            <div class="ov-box-title">Аналитический центр</div>
-            <div class="ov-box-text">Анализ исполнения доходной и расходной части бюджета</div>
-          </div>
-          <div class="ov-box">
-            <div class="ov-box-title">Хранилище данных</div>
-            <div class="ov-box-text">Хранение оперативных и аналитических данных, архив исторических данных</div>
-          </div>
-          <div class="ov-box">
-            <div class="ov-box-title">Интеграционная шина</div>
-            <div class="ov-box-text">Обмен данными, информационное взаимодействие между внутренними и внешними системами</div>
+          <div class="ov-col">
+            <span class="ov-col-title">Технологические подсистемы</span>
+            <div class="ov-box">
+              <div class="ov-box-title">Аналитический центр</div>
+              <div class="ov-box-text">Анализ исполнения доходной и расходной части бюджета</div>
+            </div>
+            <div class="ov-box">
+              <div class="ov-box-title">Хранилище данных</div>
+              <div class="ov-box-text">Хранение оперативных и аналитических данных, архив исторических данных</div>
+            </div>
+            <div class="ov-box">
+              <div class="ov-box-title">Интеграционная шина</div>
+              <div class="ov-box-text">Обмен данными, информационное взаимодействие между внутренними и внешними системами</div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="ov-arrow-wrap">
-      <button class="ov-arrow" id="toHomeBtn" aria-label="Далее — подсистемы">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M12 20l-6-6M12 20l6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
+      <div class="ov-arrow-row">
+        <button class="ov-arrow" id="toHomeBtn" aria-label="Далее — подсистемы">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 4v16M12 20l-6-6M12 20l6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -551,7 +565,7 @@ const SUBSYSTEMS = [
     name:'Бухгалтерский учёт',
     fullTitle:'Подсистема «Бухгалтерский учет» ИАИС е-Минфин',
     desc:'Единый бухгалтерский учёт государственных учреждений — от первичных документов до консолидированной отчётности.',
-    value:'Обеспечивает единый, актуальный и соответствующий законодательству бухгалтерский учёт государственных учреждений — от первичных документов до консолидированной отчётности, снижая нагрузку на пользователей и риски ошибок.',
+    value:'Обеспечивает централизованный приём, хранение и визуализацию данных бухгалтерского учёта государственных органов, повышая прозрачность и достоверность финансовой отчётности в едином информационном пространстве.',
     team:[
       {name:'Даркенбаева А.А.', role:'Руководитель проектов'},
       {name:'Мусапирова Б.', role:'Старший аналитик'},
@@ -598,7 +612,19 @@ const SUBSYSTEMS = [
             { text:'Разработаны и отправлены на рассмотрение заказчикам постановки задач по функциональным направлениям:', sub:['Управление бюджетом','Учет денежных средств','Учет товарно-материальных ценностей','Учет дебиторской задолженности','Учет кредиторской задолженности'] },
             'Разработаны функциональные макеты (прототипы) системы, подтверждающие концепцию дальнейшего развития; изучены современные подходы к проектированию пользовательских интерфейсов.',
             { text:'Подготовлены и завершены макеты по подсистемам:', sub:['Управление бюджетом','Учет кредиторов','Учет дебиторов','Учет материалов'] }
-          ]}
+          ]},
+          { type:'bullets',
+            title:'Направления развития подсистемы «Бухгалтерский учет»',
+            items:[
+              'Рост количества подключённых государственных организаций и пользователей',
+              'Полная цифровизация бухгалтерских процессов без бумажного документооборота',
+              'Интеллектуальный контроль качества данных и предупреждение ошибок',
+              'Высокая производительность при увеличении нагрузки',
+              'Соответствие всем изменениям законодательства в режиме опережения',
+              'Развитие аналитики и BI-инструментов для руководства',
+              'Использование современных технологий и искусственного интеллекта для поддержки пользователей'
+            ]
+          }
         ],
         footnote:'На основании чего реализуется: Договор доверительного управления без права последующего выкупа сроком на 5 (пять) лет № 1731-ДУ от 21 ноября 2024 года.'
       }
@@ -640,6 +666,7 @@ const SUBSYSTEMS = [
 
 /* ============ RENDER HOME GRID + HERO ORB ============ */
 document.getElementById('homeOrb').innerHTML = orbHTML('hub');
+document.getElementById('overviewOrb').innerHTML = orbHTML('network');
 
 const grid = document.getElementById('grid');
 SUBSYSTEMS.forEach(s=>{
@@ -730,6 +757,8 @@ function teamChipsHTML(team){
 function constellationHTML(){
   return `
   <div class="const-scene">
+    <div class="const-ring r1"></div>
+    <div class="const-ring r2"></div>
     <div class="const-drift">
       <svg viewBox="0 0 300 300">
         <line class="const-line" x1="150" y1="40" x2="95" y2="135"/>
@@ -785,7 +814,7 @@ function bindMiniBlocks(){
 function renderListItems(items){
   return items.map(it=>{
     if(typeof it === 'string') return `<li>${it}</li>`;
-    const sub = it.sub ? `<ol class="sub-list">${it.sub.map(s=>`<li>${s}</li>`).join('')}</ol>` : '';
+    const sub = it.sub ? `<div class="sub-inline">${it.sub.join(', ')}</div>` : '';
     return `<li>${it.text}${sub}</li>`;
   }).join('');
 }
@@ -805,6 +834,10 @@ function renderMiniPanel(){
       <div class="modules-title">Модули</div>
       <div class="modules-parent">${step.parent}</div>
       <ul class="modules-list">${step.modules.map(m=>`<li>${m}</li>`).join('')}</ul>`;
+  } else if(step.type === 'bullets'){
+    bodyHtml = `
+      <div class="modules-title">${step.title}</div>
+      <ul class="modules-list">${step.items.map(m=>`<li>${m}</li>`).join('')}</ul>`;
   } else if(step.type === 'stakeholders'){
     bodyHtml = `
       <div class="stake-group">
