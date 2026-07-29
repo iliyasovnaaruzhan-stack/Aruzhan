@@ -10,34 +10,35 @@
 <style>
   :root{
     --hue: 222;
-    --bg: #eef1f6;
-    --surface: #ffffff;
-    --surface-alt: #f4f6fa;
-    --navy: #0f2245;
-    --navy-2: #1c3660;
-    --graphite: #46505f;
-    --gray: #6c7789;
-    --gray-soft: #98a2b3;
-    --line: rgba(15,34,69,0.10);
-    --line-strong: rgba(15,34,69,0.18);
-    --accent: oklch(0.5 0.16 var(--hue));
-    --accent-ink: oklch(0.32 0.1 var(--hue));
-    --accent-soft: oklch(0.95 0.02 var(--hue));
-    --accent-soft-2: oklch(0.9 0.035 var(--hue));
+    --bg: oklch(0.15 0.02 250);
+    --surface: oklch(0.21 0.025 250);
+    --surface-alt: oklch(0.17 0.02 250);
+    --navy: oklch(0.96 0.01 250);
+    --navy-2: oklch(0.34 0.07 var(--hue));
+    --deep: oklch(0.15 0.03 var(--hue));
+    --graphite: oklch(0.78 0.015 250);
+    --gray: oklch(0.62 0.015 250);
+    --gray-soft: oklch(0.46 0.015 250);
+    --line: rgba(255,255,255,0.10);
+    --line-strong: rgba(255,255,255,0.18);
+    --accent: oklch(0.68 0.15 var(--hue));
+    --accent-ink: oklch(0.8 0.09 var(--hue));
+    --accent-soft: oklch(0.28 0.05 var(--hue) / 0.55);
+    --accent-soft-2: oklch(0.33 0.07 var(--hue) / 0.65);
     --radius-lg: 22px;
     --radius-md: 16px;
     --radius-sm: 11px;
-    --shadow-sm: 0 1px 2px rgba(15,34,69,0.06);
-    --shadow-md: 0 14px 34px rgba(15,34,69,0.10);
-    --shadow-lg: 0 28px 64px rgba(15,34,69,0.16);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.35);
+    --shadow-md: 0 14px 34px rgba(0,0,0,0.4);
+    --shadow-lg: 0 28px 70px rgba(0,0,0,0.55);
     --ease: cubic-bezier(.4,0,.2,1);
   }
   *{ margin:0; padding:0; box-sizing:border-box; }
   html,body{ height:100%; }
   body{
     background:
-      radial-gradient(1200px 640px at 8% -12%, oklch(0.94 0.02 var(--hue) / 0.7), transparent 58%),
-      radial-gradient(900px 620px at 104% 6%, oklch(0.93 0.02 250 / 0.5), transparent 55%),
+      radial-gradient(1100px 600px at 12% -10%, oklch(0.24 0.05 260 / 0.5), transparent 60%),
+      radial-gradient(900px 700px at 100% 10%, oklch(0.24 0.06 200 / 0.32), transparent 55%),
       var(--bg);
     color: var(--navy);
     font-family: 'Inter', sans-serif;
@@ -67,8 +68,9 @@
     flex:1; display:flex; flex-direction:column; min-height:0;
     border:1px solid var(--line);
     border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-lg);
+    background: linear-gradient(160deg, oklch(0.22 0.025 250 / 0.9), oklch(0.14 0.02 250 / 0.7));
+    backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.04);
     overflow:hidden;
     position:relative;
   }
@@ -84,7 +86,7 @@
   .brand{ display:flex; align-items:center; gap:12px; }
   .brand .mark{
     width:34px; height:34px; border-radius:9px;
-    background: linear-gradient(150deg, var(--navy-2), var(--navy));
+    background: linear-gradient(150deg, var(--navy-2), var(--deep));
     display:flex; align-items:center; justify-content:center;
     font-weight:800; color:#fff; font-size:15px; font-family:'Manrope',sans-serif;
   }
@@ -147,7 +149,7 @@
   .ov-arrow-row{ flex-shrink:0; display:flex; justify-content:center; padding: 1.6vh 0 0.4vh; }
   .ov-arrow{
     width:50px; height:50px; border-radius:50%;
-    background: linear-gradient(150deg, var(--navy-2), var(--navy));
+    background: linear-gradient(150deg, var(--navy-2), var(--deep));
     border:none; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
     color:#fff; box-shadow: var(--shadow-md);
@@ -158,27 +160,29 @@
   @keyframes ovBounce{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(6px); } }
 
   /* ===== HOME (screen 2) ===== */
-  #home .hero{
+  #home .hero, #overview .hero{
     display:flex; align-items:center; gap:5vw;
     padding: 4vh 4.5vw 2.6vh;
     flex-shrink:0;
   }
-  #home .hero-text{ flex: 1.15; min-width:0; }
+  #home .hero-text, #overview .hero-text{ flex: 1.15; min-width:0; }
   .eyebrow{ font-family:'Manrope',sans-serif; font-weight:700; font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; color: var(--accent); }
-  #home h1{
+  #home h1, #overview h1{
     font-weight:800; font-size: clamp(24px, 2.7vw, 40px); line-height:1.16;
     margin-top: 13px; color: var(--navy); max-width: 720px; letter-spacing:-.01em;
   }
-  #home .lead{ margin-top:15px; font-size: clamp(13px, 1.02vw, 15px); color: var(--graphite); max-width:560px; line-height:1.58; }
+  #home .lead, #overview .lead{ margin-top:15px; font-size: clamp(13px, 1.02vw, 15px); color: var(--graphite); max-width:560px; line-height:1.58; }
   .hero-orb-wrap{ flex:1; height: 27vh; min-height:190px; max-height:300px; display:flex; align-items:center; justify-content:center; overflow:visible; }
+  .hero-orb-wrap.big{ height: 30vh; min-height:210px; max-height:320px; }
 
   .grid{
     flex:1; min-height:0;
     display:grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
+    grid-template-rows: repeat(3, minmax(112px,1fr));
     gap: 1.1vw;
     padding: 0 4.5vw 3.2vh;
+    overflow-y:auto;
   }
   .card{
     position:relative; overflow:hidden;
@@ -242,6 +246,10 @@
 
   /* ===== constellation (moving 3D node network) ===== */
   .const-scene{ width:100%; max-width:540px; aspect-ratio:1/1; perspective:1000px; margin:auto; position:relative; }
+  /* inside the hero strip the wrapper's HEIGHT is the fixed dimension (not
+     width), so size the scene from height instead or it overflows downward
+     into the card grid below it. */
+  .hero-orb-wrap .const-scene{ width:auto; height:100%; max-width:none; }
   .const-ring{
     position:absolute; inset:6%; border-radius:50%;
     border:1.5px dashed oklch(0.6 0.05 var(--hue) / .35);
@@ -308,8 +316,8 @@
   .tl-item::before{ content:''; position:absolute; left:4px; top:4px; width:9px; height:9px; border-radius:50%; background:var(--accent); }
   .tl-item::after{ content:''; position:absolute; left:8px; top:15px; bottom:0; width:1px; background:var(--line-strong); }
   .tl-item:last-child::after{ display:none; }
-  .tl-item .tl-text{ font-size:13px; line-height:1.45; color:var(--navy); }
-  .tl-item .sub-inline{ margin-top:5px; font-size:12px; color:var(--gray); line-height:1.5; }
+  .tl-item .tl-text{ font-size:16px; line-height:1.5; color:var(--navy); }
+  .tl-item .sub-inline{ margin-top:6px; font-size:13.5px; color:var(--gray); line-height:1.55; }
 
   .mini-panel .stake-group{ margin-bottom:16px; }
   .mini-panel .stake-group:last-child{ margin-bottom:0; }
@@ -341,7 +349,7 @@
     display:flex; align-items:center; gap:16px;
     padding: 14px 22px; margin-bottom: 1.8vh;
     border-radius: 16px;
-    background: linear-gradient(100deg, var(--navy), var(--navy-2));
+    background: linear-gradient(100deg, var(--deep), var(--navy-2));
     border:1px solid var(--line);
   }
   .value-bar .vico{
@@ -351,62 +359,6 @@
   .value-bar .vico svg{ width:18px; height:18px; }
   .value-bar .vtext{ font-size:13px; line-height:1.4; color: rgba(255,255,255,0.92); }
   .value-bar .vtext b{ font-family:'Manrope',sans-serif; color: #fff; text-transform:uppercase; font-size:11px; letter-spacing:.1em; display:block; margin-bottom:3px; opacity:.85; }
-
-  /* ===== 3D ORB (CSS-only, no external deps) ===== */
-  .orb-scene{ width:100%; max-width:340px; max-height:100%; aspect-ratio:1/1; perspective: 1000px; margin:auto; }
-  .orb-spin{ width:100%; height:100%; position:relative; transform-style:preserve-3d; animation: orbSpin 26s linear infinite; }
-  @keyframes orbSpin{ from{ transform: rotateY(0deg) rotateX(8deg); } to{ transform: rotateY(360deg) rotateX(8deg); } }
-
-  .orb-ring{ position:absolute; border-radius:50%; border:1.5px solid var(--accent); transform-style:preserve-3d; }
-  .orb-ring.r1{ inset:6%; opacity:.3; transform: rotateX(76deg); }
-  .orb-ring.r2{ inset:0%; opacity:.16; transform: rotateX(76deg) rotateZ(55deg); }
-  .orb-ring.r3{ inset:14%; opacity:.22; transform: rotateX(76deg) rotateZ(115deg); }
-
-  .orb-core{
-    position:absolute; inset:30%; border-radius:24%;
-    background: linear-gradient(155deg, var(--navy-2), var(--navy));
-    display:flex; align-items:center; justify-content:center;
-    box-shadow: 0 0 50px oklch(0.6 0.08 var(--hue) / .3), inset 0 2px 14px rgba(255,255,255,.12);
-    animation: orbPulse 5s ease-in-out infinite;
-    transform: translateZ(50px);
-  }
-  @keyframes orbPulse{ 0%,100%{ transform: translateZ(50px) scale(1); } 50%{ transform: translateZ(50px) scale(1.045); } }
-  .orb-core svg{ width:42%; height:42%; color: #fff; }
-
-  .orb-p{ position:absolute; top:50%; left:50%; transform-style:preserve-3d; }
-  .orb-p .dot{ width:10px; height:10px; margin:-5px; border-radius:50%; background: var(--accent); box-shadow:0 0 10px oklch(0.6 0.1 var(--hue) / .5); animation: orbFloat 4s ease-in-out infinite; }
-  .orb-p.p1{ transform: translate3d(115px,-40px,60px); }
-  .orb-p.p2{ transform: translate3d(-100px,55px,-45px); }
-  .orb-p.p3{ transform: translate3d(60px,100px,20px); }
-  .orb-p.p4{ transform: translate3d(-85px,-85px,-30px); }
-  .orb-p.p2 .dot{ animation-delay:.7s; }
-  .orb-p.p3 .dot{ animation-delay:1.4s; }
-  .orb-p.p4 .dot{ animation-delay:2.1s; }
-  @keyframes orbFloat{ 0%,100%{ transform: translateY(-5px); } 50%{ transform: translateY(5px); } }
-
-  /* ===== ARC DIAGRAM: glowing connective line with nodes/labels revealing in sequence ===== */
-  .arc-wrap{ position:relative; width:100%; max-width:600px; aspect-ratio: 640/230; margin:auto; overflow:visible; }
-  .arc-wrap svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-  .arc-path{
-    fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round;
-    stroke-dasharray:100; stroke-dashoffset:100; opacity:.55;
-    filter: drop-shadow(0 0 5px oklch(0.6 0.14 var(--hue) / .55));
-  }
-  .arc-node-dot{ fill:var(--accent); opacity:0; filter: drop-shadow(0 0 6px oklch(0.6 0.15 var(--hue) / .65)); }
-  .arc-node-ring{ fill:none; stroke:var(--accent); stroke-width:1; opacity:0; }
-  .arc-stem{ position:absolute; width:1.5px; background:linear-gradient(var(--line-strong), transparent); opacity:0; transform:translateX(-50%); }
-  .arc-label{
-    position:absolute; white-space:nowrap; opacity:0;
-    font-family:'Inter',sans-serif; font-weight:600; font-size:11.5px; color:var(--navy);
-    background: var(--surface); border:1px solid var(--line); border-radius:999px;
-    padding:5px 12px; box-shadow: var(--shadow-sm);
-  }
-  .arc-icon{
-    position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:9px; opacity:0;
-    background: var(--surface); border:1px solid var(--line); box-shadow: var(--shadow-sm);
-    color: var(--accent-ink); display:flex; align-items:center; justify-content:center;
-  }
-  .arc-icon svg{ width:15px; height:15px; }
 
   /* ===== ambient flowing background lines ===== */
   .wave-bg{ position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
@@ -418,9 +370,6 @@
   @media (prefers-reduced-motion: reduce){ .wave-line{ animation:none; } }
 
   @media (prefers-reduced-motion: reduce){
-    .orb-spin{ animation: none; }
-    .orb-core{ animation: none; }
-    .orb-p .dot{ animation: none; }
     .ov-arrow{ animation: none; }
     .const-drift{ animation: none; }
     .const-node{ animation: none; }
@@ -436,7 +385,7 @@
     .ov-kpi-box{ min-height:160px; }
     #home .hero, #overview .hero{ flex-direction:column; align-items:flex-start; gap:24px; }
     .hero-orb-wrap{ width:100%; }
-    .arc-wrap{ transform: scale(.85); }
+    .hero-orb-wrap.big{ height:34vh; }
     .grid{ grid-template-columns: 1fr 1fr; grid-template-rows: none; }
     .detail-body-row{ flex-direction:column; }
     .detail-right{ height:auto; padding: 2vh 0; }
@@ -447,9 +396,8 @@
     .grid{ grid-template-columns: 1fr; }
     .ov-cols{ grid-template-columns: 1fr; }
     .mini-blocks{ flex-direction:column; }
-    .arc-wrap{ transform: scale(.62); max-width:280px; }
-    .arc-label{ font-size:10px; padding:4px 9px; }
     .hero-orb-wrap{ height:18vh; min-height:135px; }
+    .hero-orb-wrap.big{ height:26vh; min-height:190px; }
   }
 </style>
 </head>
@@ -478,9 +426,6 @@
           <div class="eyebrow">Обзор системы</div>
           <h1>Комплексная автоматизация Министерства финансов РК</h1>
           <p class="lead">ИАИС «е-Минфин» предназначена для автоматизации бизнес-процессов Министерства финансов РК и его структурных подразделений — обеспечивает выполнение государственных функций и предоставление госуслуг в сферах бюджетного планирования, исполнения бюджета, бухгалтерского и бюджетного учёта, финансовой и бюджетной отчётности, внутреннего государственного аудита и финансового контроля.</p>
-        </div>
-        <div class="hero-orb-wrap">
-          <div class="arc-wrap" id="overviewOrb"></div>
         </div>
       </div>
 
@@ -582,9 +527,7 @@
           <h1>«ИАИС «е-Минфин»» МФ РК</h1>
           <p class="lead">Девять взаимосвязанных подсистем, охватывающих полный цикл управления государственными финансами — от бухгалтерского учёта до аналитики и отчётности. Выберите подсистему, чтобы посмотреть детали.</p>
         </div>
-        <div class="hero-orb-wrap">
-          <div class="arc-wrap" id="homeOrb"></div>
-        </div>
+        <div class="hero-orb-wrap big" id="homeOrb"></div>
       </div>
 
       <div class="grid" id="grid"></div>
@@ -639,67 +582,6 @@ const ICONS = {
   doc: '<svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14H7V3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4h4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><line x1="9.5" y1="12" x2="15" y2="12" stroke="currentColor" stroke-width="1.5"/><line x1="9.5" y1="15.5" x2="15" y2="15.5" stroke="currentColor" stroke-width="1.5"/></svg>'
 };
 
-/* ============ ORB / VISUAL HELPERS ============ */
-function orbHTML(shape){
-  return `
-    <div class="orb-spin">
-      <div class="orb-ring r1"></div>
-      <div class="orb-ring r2"></div>
-      <div class="orb-ring r3"></div>
-      <div class="orb-core">${ICONS[shape] || ICONS.hub}</div>
-      <div class="orb-p p1"><div class="dot"></div></div>
-      <div class="orb-p p2"><div class="dot"></div></div>
-      <div class="orb-p p3"><div class="dot"></div></div>
-      <div class="orb-p p4"><div class="dot"></div></div>
-    </div>`;
-}
-
-/* Arc diagram: a glowing connective line across a shallow arc, with nodes and
-   labels (or icons) that reveal one after another as the line draws in —
-   used for the two hero visuals (overview domains, home subsystem count). */
-const ARC_VB = { w:640, h:230 };
-const ARC_P0 = { x:26,  y:150 };
-const ARC_P1 = { x:320, y:232 };
-const ARC_P2 = { x:614, y:150 };
-function arcQuadPoint(t){
-  const mt = 1 - t;
-  return {
-    x: mt*mt*ARC_P0.x + 2*mt*t*ARC_P1.x + t*t*ARC_P2.x,
-    y: mt*mt*ARC_P0.y + 2*mt*t*ARC_P1.y + t*t*ARC_P2.y
-  };
-}
-function arcNodePoints(n){
-  const pts = [];
-  for(let i=0;i<n;i++) pts.push(arcQuadPoint(n===1 ? 0.5 : i/(n-1)));
-  return pts;
-}
-function arcDiagramHTML(items){
-  const pts = arcNodePoints(items.length);
-  const iconMode = !!items[0] && !!items[0].icon;
-  const dotsSvg = pts.map(p=>`<circle class="arc-node-dot arc-reveal" cx="${p.x}" cy="${p.y}" r="5"/><circle class="arc-node-ring arc-reveal" cx="${p.x}" cy="${p.y}" r="9"/>`).join('');
-  const overlays = pts.map((p,i)=>{
-    const leftPct = (p.x/ARC_VB.w*100).toFixed(2)+'%';
-    const topPct = (p.y/ARC_VB.h*100).toFixed(2)+'%';
-    if(iconMode){
-      return `<div class="arc-icon arc-reveal" style="left:${leftPct}; top:${topPct};">${ICONS[items[i].icon] || ICONS.hub}</div>`;
-    }
-    const above = i % 2 === 0;
-    const stemH = 28;
-    const stemStyle = above
-      ? `height:${stemH}px; left:${leftPct}; top:calc(${topPct} - ${stemH}px);`
-      : `height:${stemH}px; left:${leftPct}; top:${topPct};`;
-    const labelStyle = above
-      ? `left:${leftPct}; top:calc(${topPct} - ${stemH + 8}px); transform:translate(-50%,-100%);`
-      : `left:${leftPct}; top:calc(${topPct} + ${stemH + 8}px); transform:translate(-50%,0);`;
-    return `<div class="arc-stem arc-reveal" style="${stemStyle}"></div><div class="arc-label arc-reveal" style="${labelStyle}">${items[i].label}</div>`;
-  }).join('');
-  return `
-    <svg viewBox="0 0 ${ARC_VB.w} ${ARC_VB.h}" preserveAspectRatio="xMidYMid meet">
-      <path class="arc-path" pathLength="100" d="M ${ARC_P0.x} ${ARC_P0.y} Q ${ARC_P1.x} ${ARC_P1.y} ${ARC_P2.x} ${ARC_P2.y}"/>
-      ${dotsSvg}
-    </svg>
-    ${overlays}`;
-}
 
 /* ============ DATA ============ */
 /* hue values kept within a narrow corporate blue band (205-250) so every
@@ -848,17 +730,11 @@ KPIS.forEach(k=>{
   kpiBox.appendChild(row);
 });
 
-/* ============ RENDER HOME GRID + HERO ORB ============ */
-/* labels reuse the exact domains already named in the overview lead paragraph */
-const OVERVIEW_DOMAINS = [
-  { label:'Бюджетное планирование' },
-  { label:'Исполнение бюджета' },
-  { label:'Бухгалтерский и бюджетный учёт' },
-  { label:'Финансовая и бюджетная отчётность' },
-  { label:'Гос. аудит и финансовый контроль' }
-];
-document.getElementById('overviewOrb').innerHTML = arcDiagramHTML(OVERVIEW_DOMAINS);
-document.getElementById('homeOrb').innerHTML = arcDiagramHTML(SUBSYSTEMS.map(s=>({icon:s.shape})));
+/* ============ RENDER HOME GRID + HERO ANIMATION ============ */
+/* one shared visual (the constellation network) used everywhere a diagram is
+   needed — big on the Home hero, and reused at normal size on every Detail
+   screen instead of three different bespoke visuals. */
+document.getElementById('homeOrb').innerHTML = constellationHTML('big');
 
 const grid = document.getElementById('grid');
 SUBSYSTEMS.forEach(s=>{
@@ -880,33 +756,35 @@ const overviewScreen = document.getElementById('overview');
 const homeScreen = document.getElementById('home');
 const detailScreen = document.getElementById('detail');
 
-/* the connective line draws itself in, then each node/label/icon pops in
-   right behind the drawing tip — one after another along the arc. */
-function revealArc(wrap, delay=.5){
-  const path = wrap.querySelector('.arc-path');
-  const dots = wrap.querySelectorAll('.arc-node-dot, .arc-node-ring');
-  const overlays = wrap.querySelectorAll('.arc-reveal:not(.arc-node-dot):not(.arc-node-ring)');
+/* the network's nodes glow in one after another as the whole scene settles
+   into place — the same reveal used for every constellation on the page.
+   Only opacity is tweened here (never transform): the nodes and rings
+   already carry their own continuous CSS transform animations, and fighting
+   over that property would just cancel one or the other. */
+function revealConstellation(scene, delay=.4){
+  if(!scene) return;
+  const nodes = scene.querySelectorAll('.const-node');
   if(REDUCED_MOTION || !gsapReady){
-    if(path){ path.style.strokeDashoffset = '0'; }
-    dots.forEach(el=> el.style.opacity = '.55');
-    overlays.forEach(el=> el.style.opacity = '1');
+    scene.style.opacity = '1';
+    scene.style.transform = '';
+    nodes.forEach(el=> el.style.opacity = '1');
     return;
   }
+  gsap.set(scene, { opacity:0, scale:.94, transformOrigin:'center' });
+  gsap.set(nodes, { opacity:0 });
   const tl = gsap.timeline({delay});
-  if(path) tl.to(path, { strokeDashoffset:0, duration:1.3, ease:'power1.inOut' });
-  tl.to(dots, { opacity:.55, duration:.25, stagger:.09 }, path ? '-=1.05' : 0);
-  tl.to(overlays, { opacity:1, duration:.4, stagger:.09 }, '-=0.85');
+  tl.to(scene, { opacity:1, scale:1, duration:.6, ease:'power2.out' });
+  tl.to(nodes, { opacity:1, duration:.35, stagger:.09 }, '-=0.4');
 }
 function playOverviewIntro(){
   revealIn(overviewScreen.querySelectorAll('.eyebrow, #overview h1, #overview .lead'), {stagger:.08});
   revealIn(overviewScreen.querySelectorAll('.ov-col'), {delay:.15, stagger:.09, y:20});
-  revealArc(document.getElementById('overviewOrb'));
   kpiBox.querySelectorAll('.kpi-num').forEach(el=> countUp(el, +el.dataset.target));
 }
 function playHomeIntro(){
   revealIn(homeScreen.querySelectorAll('.eyebrow, #home h1, #home .lead'), {stagger:.08});
   revealIn(grid.querySelectorAll('.card'), {delay:.15, stagger:.05, y:18});
-  revealArc(document.getElementById('homeOrb'), .4);
+  revealConstellation(document.getElementById('homeOrb').querySelector('.const-scene'), .35);
 }
 
 document.getElementById('toHomeBtn').addEventListener('click', ()=>{
@@ -963,13 +841,14 @@ function openDetail(id){
             <p>Детальное содержание по сопровождению и развитию подсистемы <b>«${s.name}»</b> находится в подготовке и будет добавлено отдельно.</p>
           </div>
         </div>
-        <div class="detail-right"><div class="orb-scene">${orbHTML(s.shape)}</div></div>
+        <div class="detail-right">${constellationHTML()}</div>
       </div>`;
   }
 
   homeScreen.classList.remove('active');
   detailScreen.classList.add('active');
   revealIn(dBody.querySelectorAll('.subsys-title, .subsys-bar, .subsys-desc, .team-strip, .team-layout-split, .detail-body-row > *'), {stagger:.07, y:14});
+  revealConstellation(dBody.querySelector('.const-scene'), .3);
 }
 
 function closeDetail(){
@@ -984,9 +863,9 @@ function teamChipsHTML(team){
   }).join('');
 }
 
-function constellationHTML(){
+function constellationHTML(extraClass){
   return `
-  <div class="const-scene">
+  <div class="const-scene${extraClass ? ' '+extraClass : ''}">
     <div class="const-ring r1"></div>
     <div class="const-ring r2"></div>
     <div class="const-drift">
