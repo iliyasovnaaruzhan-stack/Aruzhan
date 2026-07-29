@@ -122,12 +122,18 @@
   .ov-kpi-box{
     border-radius:16px; min-height:42vh; border:1px solid var(--line);
     background: var(--surface-alt);
-    display:flex; flex-direction:column; padding: 4px 18px;
+    display:grid; grid-template-columns:1fr 1fr; align-content:center; gap:18px 10px;
+    padding: 18px 14px;
   }
-  .kpi-stat{ flex:1; display:flex; flex-direction:column; justify-content:center; padding:10px 0; border-bottom:1px solid var(--line); }
-  .kpi-stat:last-child{ border-bottom:none; }
-  .kpi-stat .kpi-num{ font-family:'Manrope',sans-serif; font-weight:800; font-size: clamp(26px,2.6vw,38px); color:var(--navy); letter-spacing:-.02em; line-height:1; }
-  .kpi-stat .kpi-label{ margin-top:6px; font-size:11.5px; font-weight:600; color:var(--accent-ink); text-transform:uppercase; letter-spacing:.06em; }
+  .kpi-stat{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; }
+  .kpi-stat .kpi-orb{
+    width:64px; height:64px; border-radius:50%; flex-shrink:0;
+    background: radial-gradient(circle at 32% 26%, oklch(0.78 0.13 var(--hue)), oklch(0.42 0.17 var(--hue)) 72%);
+    box-shadow: 0 10px 22px oklch(0.5 0.15 var(--hue) / .35), inset 0 2px 5px rgba(255,255,255,.35);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:'Manrope',sans-serif; font-weight:800; font-size:19px; letter-spacing:-.02em;
+  }
+  .kpi-stat .kpi-label{ font-size:11px; font-weight:600; color:var(--accent-ink); text-transform:uppercase; letter-spacing:.05em; line-height:1.3; }
   .ov-box{
     border:1px solid var(--line); border-radius:14px; padding:14px 17px 15px; position:relative;
     background: var(--surface);
@@ -348,9 +354,7 @@
 
   /* ===== 3D ORB (CSS-only, no external deps) ===== */
   .orb-scene{ width:100%; max-width:340px; max-height:100%; aspect-ratio:1/1; perspective: 1000px; margin:auto; }
-  .orb-scene.hero-scene{ max-width:460px; overflow:visible; }
   .orb-spin{ width:100%; height:100%; position:relative; transform-style:preserve-3d; animation: orbSpin 26s linear infinite; }
-  .hero-scene .orb-spin{ animation-duration: 40s; }
   @keyframes orbSpin{ from{ transform: rotateY(0deg) rotateX(8deg); } to{ transform: rotateY(360deg) rotateX(8deg); } }
 
   .orb-ring{ position:absolute; border-radius:50%; border:1.5px solid var(--accent); transform-style:preserve-3d; }
@@ -366,7 +370,6 @@
     animation: orbPulse 5s ease-in-out infinite;
     transform: translateZ(50px);
   }
-  .hero-scene .orb-core{ inset:37%; }
   @keyframes orbPulse{ 0%,100%{ transform: translateZ(50px) scale(1); } 50%{ transform: translateZ(50px) scale(1.045); } }
   .orb-core svg{ width:42%; height:42%; color: #fff; }
 
@@ -381,40 +384,43 @@
   .orb-p.p4 .dot{ animation-delay:2.1s; }
   @keyframes orbFloat{ 0%,100%{ transform: translateY(-5px); } 50%{ transform: translateY(5px); } }
 
-  /* orbit satellites: labeled nodes that circle the sphere in 3D, like planets */
-  .orbit-node{ position:absolute; top:50%; left:50%; transform-style:preserve-3d; display:flex; flex-direction:column; align-items:center; gap:6px; }
-  .orbit-node .od{ width:11px; height:11px; margin:-5.5px; border-radius:50%; background: var(--accent); box-shadow:0 0 12px oklch(0.6 0.1 var(--hue) / .55); animation: orbFloat 4.2s ease-in-out infinite; flex-shrink:0; }
-  .orbit-node .ol{
-    backface-visibility:hidden;
-    white-space:nowrap;
-    font-family:'Inter',sans-serif; font-weight:600; font-size:11.5px; color: var(--navy);
+  /* ===== ARC DIAGRAM: glowing connective line with nodes/labels revealing in sequence ===== */
+  .arc-wrap{ position:relative; width:100%; max-width:600px; aspect-ratio: 640/230; margin:auto; overflow:visible; }
+  .arc-wrap svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .arc-path{
+    fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round;
+    stroke-dasharray:100; stroke-dashoffset:100; opacity:.55;
+    filter: drop-shadow(0 0 5px oklch(0.6 0.14 var(--hue) / .55));
+  }
+  .arc-node-dot{ fill:var(--accent); opacity:0; filter: drop-shadow(0 0 6px oklch(0.6 0.15 var(--hue) / .65)); }
+  .arc-node-ring{ fill:none; stroke:var(--accent); stroke-width:1; opacity:0; }
+  .arc-stem{ position:absolute; width:1.5px; background:linear-gradient(var(--line-strong), transparent); opacity:0; transform:translateX(-50%); }
+  .arc-label{
+    position:absolute; white-space:nowrap; opacity:0;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:11.5px; color:var(--navy);
     background: var(--surface); border:1px solid var(--line); border-radius:999px;
     padding:5px 12px; box-shadow: var(--shadow-sm);
-    opacity:0;
   }
-  .orbit-node.n0{ transform: translate3d(205px,-35px,95px); }
-  .orbit-node.n1{ transform: translate3d(-190px,40px,-110px); }
-  .orbit-node.n2{ transform: translate3d(170px,80px,-30px); }
-  .orbit-node.n3{ transform: translate3d(-155px,-65px,60px); }
-  .orbit-node.n4{ transform: translate3d(20px,-90px,-70px); }
-  .orbit-node.n1 .od{ animation-delay:.55s; }
-  .orbit-node.n2 .od{ animation-delay:1.1s; }
-  .orbit-node.n3 .od{ animation-delay:1.65s; }
-  .orbit-node.n4 .od{ animation-delay:2.2s; }
-  .icon-node{ position:absolute; top:50%; left:50%; }
-  .icon-node .oi{
-    width:30px; height:30px; margin:-15px; border-radius:9px;
+  .arc-icon{
+    position:absolute; width:30px; height:30px; margin:-15px 0 0 -15px; border-radius:9px; opacity:0;
     background: var(--surface); border:1px solid var(--line); box-shadow: var(--shadow-sm);
     color: var(--accent-ink); display:flex; align-items:center; justify-content:center;
-    backface-visibility:hidden; opacity:0;
   }
-  .icon-node .oi svg{ width:15px; height:15px; }
+  .arc-icon svg{ width:15px; height:15px; }
+
+  /* ===== ambient flowing background lines ===== */
+  .wave-bg{ position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+  .wave-line{ fill:none; stroke:var(--accent); stroke-width:1.4; }
+  .wave-line.w1{ opacity:.10; animation: waveDrift 26s ease-in-out infinite; }
+  .wave-line.w2{ opacity:.07; animation: waveDrift 33s ease-in-out infinite reverse; animation-delay:-6s; }
+  .wave-line.w3{ opacity:.05; animation: waveDrift 40s ease-in-out infinite; animation-delay:-18s; }
+  @keyframes waveDrift{ 0%,100%{ transform: translateX(-1.4%); } 50%{ transform: translateX(1.4%); } }
+  @media (prefers-reduced-motion: reduce){ .wave-line{ animation:none; } }
 
   @media (prefers-reduced-motion: reduce){
     .orb-spin{ animation: none; }
     .orb-core{ animation: none; }
     .orb-p .dot{ animation: none; }
-    .orbit-node .od{ animation: none; }
     .ov-arrow{ animation: none; }
     .const-drift{ animation: none; }
     .const-node{ animation: none; }
@@ -430,7 +436,7 @@
     .ov-kpi-box{ min-height:160px; }
     #home .hero, #overview .hero{ flex-direction:column; align-items:flex-start; gap:24px; }
     .hero-orb-wrap{ width:100%; }
-    .hero-scene{ transform: scale(.78); }
+    .arc-wrap{ transform: scale(.85); }
     .grid{ grid-template-columns: 1fr 1fr; grid-template-rows: none; }
     .detail-body-row{ flex-direction:column; }
     .detail-right{ height:auto; padding: 2vh 0; }
@@ -441,7 +447,8 @@
     .grid{ grid-template-columns: 1fr; }
     .ov-cols{ grid-template-columns: 1fr; }
     .mini-blocks{ flex-direction:column; }
-    .hero-scene{ transform: scale(.42); max-width:280px; }
+    .arc-wrap{ transform: scale(.62); max-width:280px; }
+    .arc-label{ font-size:10px; padding:4px 9px; }
     .hero-orb-wrap{ height:18vh; min-height:135px; }
   }
 </style>
@@ -453,6 +460,11 @@
   <!-- ================= SCREEN 1: OVERVIEW ================= -->
   <section id="overview" class="screen active">
     <div class="frame">
+      <svg class="wave-bg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wave-line w1" d="M-50,410 C150,330 300,470 500,390 C700,310 850,430 1050,350"/>
+        <path class="wave-line w2" d="M-50,470 C180,550 320,370 520,450 C720,530 860,390 1050,460"/>
+        <path class="wave-line w3" d="M-50,510 C160,460 340,550 520,500 C700,450 880,530 1050,490"/>
+      </svg>
       <nav class="nav">
         <div class="brand">
           <div class="mark">е</div>
@@ -468,7 +480,7 @@
           <p class="lead">ИАИС «е-Минфин» предназначена для автоматизации бизнес-процессов Министерства финансов РК и его структурных подразделений — обеспечивает выполнение государственных функций и предоставление госуслуг в сферах бюджетного планирования, исполнения бюджета, бухгалтерского и бюджетного учёта, финансовой и бюджетной отчётности, внутреннего государственного аудита и финансового контроля.</p>
         </div>
         <div class="hero-orb-wrap">
-          <div class="orb-scene hero-scene" id="overviewOrb"></div>
+          <div class="arc-wrap" id="overviewOrb"></div>
         </div>
       </div>
 
@@ -545,6 +557,11 @@
   <!-- ================= SCREEN 2: HOME (subsystems grid) ================= -->
   <section id="home" class="screen">
     <div class="frame">
+      <svg class="wave-bg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wave-line w1" d="M-50,410 C150,330 300,470 500,390 C700,310 850,430 1050,350"/>
+        <path class="wave-line w2" d="M-50,470 C180,550 320,370 520,450 C720,530 860,390 1050,460"/>
+        <path class="wave-line w3" d="M-50,510 C160,460 340,550 520,500 C700,450 880,530 1050,490"/>
+      </svg>
       <nav class="nav">
         <div class="nav-left">
           <button class="back-btn" id="toOverviewBtn">
@@ -566,7 +583,7 @@
           <p class="lead">Девять взаимосвязанных подсистем, охватывающих полный цикл управления государственными финансами — от бухгалтерского учёта до аналитики и отчётности. Выберите подсистему, чтобы посмотреть детали.</p>
         </div>
         <div class="hero-orb-wrap">
-          <div class="orb-scene hero-scene" id="homeOrb"></div>
+          <div class="arc-wrap" id="homeOrb"></div>
         </div>
       </div>
 
@@ -577,6 +594,11 @@
   <!-- ================= SCREEN 3: DETAIL ================= -->
   <section id="detail" class="screen">
     <div class="frame">
+      <svg class="wave-bg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wave-line w1" d="M-50,410 C150,330 300,470 500,390 C700,310 850,430 1050,350"/>
+        <path class="wave-line w2" d="M-50,470 C180,550 320,370 520,450 C720,530 860,390 1050,460"/>
+        <path class="wave-line w3" d="M-50,510 C160,460 340,550 520,500 C700,450 880,530 1050,490"/>
+      </svg>
       <div class="detail-nav">
         <button class="back-btn" id="backBtn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -632,47 +654,52 @@ function orbHTML(shape){
     </div>`;
 }
 
-/* Hero orbit diagram: a bigger sphere with labeled (or iconed) satellites
-   that circle it in 3D, like planets — used for the two overview hero visuals. */
-function heroOrbHTML(shape, satellites){
-  const nodes = satellites.map((s,i)=>{
-    if(s.icon){
-      const pos = ICON_ORBIT_POS[i % ICON_ORBIT_POS.length];
-      return `<div class="icon-node" style="transform:${pos}"><div class="oi orbit-reveal">${ICONS[s.icon] || ICONS.hub}</div></div>`;
+/* Arc diagram: a glowing connective line across a shallow arc, with nodes and
+   labels (or icons) that reveal one after another as the line draws in —
+   used for the two hero visuals (overview domains, home subsystem count). */
+const ARC_VB = { w:640, h:230 };
+const ARC_P0 = { x:26,  y:150 };
+const ARC_P1 = { x:320, y:232 };
+const ARC_P2 = { x:614, y:150 };
+function arcQuadPoint(t){
+  const mt = 1 - t;
+  return {
+    x: mt*mt*ARC_P0.x + 2*mt*t*ARC_P1.x + t*t*ARC_P2.x,
+    y: mt*mt*ARC_P0.y + 2*mt*t*ARC_P1.y + t*t*ARC_P2.y
+  };
+}
+function arcNodePoints(n){
+  const pts = [];
+  for(let i=0;i<n;i++) pts.push(arcQuadPoint(n===1 ? 0.5 : i/(n-1)));
+  return pts;
+}
+function arcDiagramHTML(items){
+  const pts = arcNodePoints(items.length);
+  const iconMode = !!items[0] && !!items[0].icon;
+  const dotsSvg = pts.map(p=>`<circle class="arc-node-dot arc-reveal" cx="${p.x}" cy="${p.y}" r="5"/><circle class="arc-node-ring arc-reveal" cx="${p.x}" cy="${p.y}" r="9"/>`).join('');
+  const overlays = pts.map((p,i)=>{
+    const leftPct = (p.x/ARC_VB.w*100).toFixed(2)+'%';
+    const topPct = (p.y/ARC_VB.h*100).toFixed(2)+'%';
+    if(iconMode){
+      return `<div class="arc-icon arc-reveal" style="left:${leftPct}; top:${topPct};">${ICONS[items[i].icon] || ICONS.hub}</div>`;
     }
-    return `<div class="orbit-node n${i % ORBIT_POS.length}"><div class="od"></div><div class="ol orbit-reveal">${s.label}</div></div>`;
+    const above = i % 2 === 0;
+    const stemH = 28;
+    const stemStyle = above
+      ? `height:${stemH}px; left:${leftPct}; top:calc(${topPct} - ${stemH}px);`
+      : `height:${stemH}px; left:${leftPct}; top:${topPct};`;
+    const labelStyle = above
+      ? `left:${leftPct}; top:calc(${topPct} - ${stemH + 8}px); transform:translate(-50%,-100%);`
+      : `left:${leftPct}; top:calc(${topPct} + ${stemH + 8}px); transform:translate(-50%,0);`;
+    return `<div class="arc-stem arc-reveal" style="${stemStyle}"></div><div class="arc-label arc-reveal" style="${labelStyle}">${items[i].label}</div>`;
   }).join('');
   return `
-    <div class="orb-spin">
-      <div class="orb-ring r1"></div>
-      <div class="orb-ring r2"></div>
-      <div class="orb-ring r3"></div>
-      <div class="orb-core">${ICONS[shape] || ICONS.hub}</div>
-      ${nodes}
-    </div>`;
+    <svg viewBox="0 0 ${ARC_VB.w} ${ARC_VB.h}" preserveAspectRatio="xMidYMid meet">
+      <path class="arc-path" pathLength="100" d="M ${ARC_P0.x} ${ARC_P0.y} Q ${ARC_P1.x} ${ARC_P1.y} ${ARC_P2.x} ${ARC_P2.y}"/>
+      ${dotsSvg}
+    </svg>
+    ${overlays}`;
 }
-/* 3D positions matching .orbit-node.n0..n4 in CSS (labeled satellites, overview orb).
-   Vertical (Y) kept tight — the wrapper is short, wide labels must not climb into the
-   lead paragraph above or the KPI columns below. */
-const ORBIT_POS = [
-  'translate3d(205px,-35px,95px)',
-  'translate3d(-190px,40px,-110px)',
-  'translate3d(170px,80px,-30px)',
-  'translate3d(-155px,-65px,60px)',
-  'translate3d(20px,-90px,-70px)'
-];
-/* scattered 3D positions for icon-only satellites (home orb, 9 subsystems) */
-const ICON_ORBIT_POS = [
-  'translate3d(195px,-45px,80px)',
-  'translate3d(-185px,-20px,-95px)',
-  'translate3d(150px,65px,-55px)',
-  'translate3d(-150px,70px,45px)',
-  'translate3d(35px,-90px,60px)',
-  'translate3d(-45px,90px,-40px)',
-  'translate3d(190px,45px,100px)',
-  'translate3d(-195px,45px,-30px)',
-  'translate3d(0px,100px,80px)'
-];
 
 /* ============ DATA ============ */
 /* hue values kept within a narrow corporate blue band (205-250) so every
@@ -817,7 +844,7 @@ const kpiBox = document.getElementById('kpiBox');
 KPIS.forEach(k=>{
   const row = document.createElement('div');
   row.className = 'kpi-stat';
-  row.innerHTML = `<div class="kpi-num" data-target="${k.num}">0</div><div class="kpi-label">${k.label}</div>`;
+  row.innerHTML = `<div class="kpi-orb"><span class="kpi-num" data-target="${k.num}">0</span></div><div class="kpi-label">${k.label}</div>`;
   kpiBox.appendChild(row);
 });
 
@@ -830,8 +857,8 @@ const OVERVIEW_DOMAINS = [
   { label:'Финансовая и бюджетная отчётность' },
   { label:'Гос. аудит и финансовый контроль' }
 ];
-document.getElementById('overviewOrb').innerHTML = heroOrbHTML('network', OVERVIEW_DOMAINS);
-document.getElementById('homeOrb').innerHTML = heroOrbHTML('hub', SUBSYSTEMS.map(s=>({icon:s.shape})));
+document.getElementById('overviewOrb').innerHTML = arcDiagramHTML(OVERVIEW_DOMAINS);
+document.getElementById('homeOrb').innerHTML = arcDiagramHTML(SUBSYSTEMS.map(s=>({icon:s.shape})));
 
 const grid = document.getElementById('grid');
 SUBSYSTEMS.forEach(s=>{
@@ -853,21 +880,33 @@ const overviewScreen = document.getElementById('overview');
 const homeScreen = document.getElementById('home');
 const detailScreen = document.getElementById('detail');
 
-/* satellites reveal one by one, as if each label/icon is arriving into its orbit */
-function revealOrbit(orbEl, delay=.5){
-  const sats = orbEl.querySelectorAll('.orbit-reveal');
-  revealIn(sats, {y:6, scale:.8, duration:.55, stagger:.14, delay});
+/* the connective line draws itself in, then each node/label/icon pops in
+   right behind the drawing tip — one after another along the arc. */
+function revealArc(wrap, delay=.5){
+  const path = wrap.querySelector('.arc-path');
+  const dots = wrap.querySelectorAll('.arc-node-dot, .arc-node-ring');
+  const overlays = wrap.querySelectorAll('.arc-reveal:not(.arc-node-dot):not(.arc-node-ring)');
+  if(REDUCED_MOTION || !gsapReady){
+    if(path){ path.style.strokeDashoffset = '0'; }
+    dots.forEach(el=> el.style.opacity = '.55');
+    overlays.forEach(el=> el.style.opacity = '1');
+    return;
+  }
+  const tl = gsap.timeline({delay});
+  if(path) tl.to(path, { strokeDashoffset:0, duration:1.3, ease:'power1.inOut' });
+  tl.to(dots, { opacity:.55, duration:.25, stagger:.09 }, path ? '-=1.05' : 0);
+  tl.to(overlays, { opacity:1, duration:.4, stagger:.09 }, '-=0.85');
 }
 function playOverviewIntro(){
   revealIn(overviewScreen.querySelectorAll('.eyebrow, #overview h1, #overview .lead'), {stagger:.08});
   revealIn(overviewScreen.querySelectorAll('.ov-col'), {delay:.15, stagger:.09, y:20});
-  revealOrbit(document.getElementById('overviewOrb'));
+  revealArc(document.getElementById('overviewOrb'));
   kpiBox.querySelectorAll('.kpi-num').forEach(el=> countUp(el, +el.dataset.target));
 }
 function playHomeIntro(){
   revealIn(homeScreen.querySelectorAll('.eyebrow, #home h1, #home .lead'), {stagger:.08});
   revealIn(grid.querySelectorAll('.card'), {delay:.15, stagger:.05, y:18});
-  revealOrbit(document.getElementById('homeOrb'), .4);
+  revealArc(document.getElementById('homeOrb'), .4);
 }
 
 document.getElementById('toHomeBtn').addEventListener('click', ()=>{
